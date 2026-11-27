@@ -1,0 +1,17 @@
+# HTTPS automático (Let's Encrypt) delante de restaurant-web. DOMINIO viene del .env.
+# El certificado se pide y renueva solo; requiere que el dominio apunte a la IP del servidor
+# y que los puertos 80 y 443 estén abiertos.
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Puerto 8080 de Nginx: el único que confía en X-Real-IP (límite de intentos de login por IP).
+	# Caddy pasa WebSocket (SignalR) sin configuración extra.
+	reverse_proxy restaurant-web:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+}

@@ -1,3 +1,5 @@
+import { getApiBaseUrl } from '../services/sesion';
+
 /**
  * Reduce una foto a `maximo` px por lado y la devuelve como data URI JPEG: una foto del celular
  * (3-5 MB) queda en ~150-300 KB, así sube rápido y no llena la base de datos.
@@ -56,3 +58,9 @@ export const reducirLogo = (archivo, maximo = 512, limite = 400000) =>
     };
     lector.readAsDataURL(archivo);
   });
+
+/**
+ * Las fotos guardadas por la API llegan como "/api/imagenes/…": se piden al servidor de la API, que
+ * no siempre comparte origen con la web (Render, GitHub Pages o el puerto 3000 en desarrollo).
+ */
+export const urlFoto = (src) => (src && src.startsWith('/api/') ? getApiBaseUrl().replace(/\/api\/?$/, '') + src : src);

@@ -15,12 +15,14 @@ namespace RestaurantApi.Controllers
         private readonly RestauranteContext _context;
         private readonly IInventarioService _inventario;
         private readonly ILogger<PlatillosController>? _logger;
+        private readonly FotosPlatillos _fotos;
 
-        public PlatillosController(RestauranteContext context, IInventarioService inventario, ILogger<PlatillosController>? logger = null)
+        public PlatillosController(RestauranteContext context, IInventarioService inventario, ILogger<PlatillosController>? logger = null, FotosPlatillos? fotos = null)
         {
             _context = context;
             _inventario = inventario;
             _logger = logger;
+            _fotos = fotos ?? new FotosPlatillos(null);
         }
 
         // La carta es pública: la consulta el menú QR del comensal. Los ocultos solo los ve
@@ -67,6 +69,7 @@ namespace RestaurantApi.Controllers
 
             platillo.Id = 0;
             platillo.Activo = true;
+            platillo.ImagenUrl = await _fotos.GuardarAsync(platillo.ImagenUrl);
             _context.Platillos.Add(platillo);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetPlatillo), new { id = platillo.Id }, platillo);
@@ -90,15 +93,17 @@ namespace RestaurantApi.Controllers
             var error = await ValidarAsync(platillo, id);
             if (error != null) return error;
 
+            var fotoAnterior = platilloExistente.ImagenUrl;
             try
             {
                 platilloExistente.Nombre = platillo.Nombre;
                 platilloExistente.Descripcion = platillo.Descripcion;
                 platilloExistente.Precio = platillo.Precio;
-                platilloExistente.ImagenUrl = platillo.ImagenUrl;
+                platilloExistente.ImagenUrl = platillo.ImagenUrl == fotoAnterior ? fotoAnterior : await _fotos.GuardarAsync(platillo.ImagenUrl);
                 platilloExistente.Categoria = platillo.Categoria;
 
                 await _context.SaveChangesAsync();
+                if (platilloExistente.ImagenUrl != fotoAnterior) _fotos.Borrar(fotoAnterior);
 
                 return NoContent();
             }
@@ -151,6 +156,7 @@ namespace RestaurantApi.Controllers
             {
                 _context.Platillos.Remove(platillo);
                 await _context.SaveChangesAsync();
+                _fotos.Borrar(platillo.ImagenUrl);
                 return NoContent();
             }
             catch (DbUpdateException ex)
@@ -166,6 +172,7 @@ namespace RestaurantApi.Controllers
             platillo.Nombre = platillo.Nombre?.Trim() ?? "";
             platillo.Descripcion = platillo.Descripcion?.Trim();
             platillo.Categoria = string.IsNullOrWhiteSpace(platillo.Categoria) ? "General" : platillo.Categoria.Trim();
+            platillo.ImagenUrl = string.IsNullOrWhiteSpace(platillo.ImagenUrl) ? null : platillo.ImagenUrl.Trim();
 
             if (platillo.Nombre.Length == 0)
                 return BadRequest(new { message = "El nombre es obligatorio" });
@@ -175,6 +182,8 @@ namespace RestaurantApi.Controllers
                 return BadRequest(new { message = "La categoría admite máximo 50 caracteres" });
             if (platillo.Precio <= 0)
                 return BadRequest(new { message = "El precio debe ser mayor que cero" });
+            if (FotosPlatillos.Validar(platillo.ImagenUrl) is { } errorFoto)
+                return BadRequest(new { message = errorFoto });
 
             var nombre = platillo.Nombre.ToLower();
             if (await _context.Platillos.AnyAsync(p => p.Id != idActual && p.Nombre.ToLower() == nombre))

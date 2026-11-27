@@ -36,6 +36,9 @@ ENV ASPNETCORE_ENVIRONMENT=Production \
 HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=3 \
   CMD curl -f http://localhost:${PORT:-5000}/health || exit 1
 
+# Carpeta de las fotos de la carta (volumen en docker-compose); del usuario app para poder escribir.
+RUN mkdir -p /app/data/imagenes && chown -R app:app /app/data
+
 # Buenas prácticas de seguridad: ejecutar como usuario no-root
 USER app
 

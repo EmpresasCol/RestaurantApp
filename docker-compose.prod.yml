@@ -1,0 +1,37 @@
+# Servidor de producción: HTTPS con Caddy delante de la web.
+# Uso (en el servidor, con DOMINIO y WEB_BIND=127.0.0.1 en .env):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Guía completa: docs/DESPLIEGUE_VPS.md
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: restaurant-caddy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      DOMINIO: ${DOMINIO:?Define DOMINIO en .env (ej. qpro.mirestaurante.com)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificados: si se pierden, Let's Encrypt limita cuántos se pueden volver a pedir.
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      restaurant-web:
+        condition: service_healthy
+    networks:
+      - restaurant-network
+
+volumes:
+  caddy_data:
+    name: restaurant_caddy_data
+  caddy_config:
+    name: restaurant_caddy_config

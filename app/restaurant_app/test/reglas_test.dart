@@ -1,6 +1,7 @@
 // Reglas de la app que deben coincidir con la API y la web.
 // Ejecutar con:  flutter test
 import 'package:flutter_test/flutter_test.dart';
+import 'package:restaurant_app/config/api_config.dart';
 import 'package:restaurant_app/models/cuenta.dart';
 import 'package:restaurant_app/models/mesa.dart';
 import 'package:restaurant_app/models/pedido.dart';
@@ -155,6 +156,13 @@ void main() {
       expect(conFoto.bytesFoto, isNotNull);
       expect(identical(conFoto.bytesFoto, conFoto.bytesFoto), isTrue);
       expect(Platillo(id: 2, nombre: 'y', precio: 1, imagenUrl: 'data:image/png;base64,%%%').bytesFoto, isNull);
+    });
+
+    test('la foto guardada por la API se pide a su servidor; una URL completa queda igual', () {
+      final propia = Platillo.fromJson({'id': 1, 'nombre': 'x', 'precio': 1, 'imagenUrl': '/api/imagenes/abc.jpg'});
+      expect(propia.imagenUrl, '${ApiConfig.baseUrl}/api/imagenes/abc.jpg');
+      expect(propia.fotoEnRed, isTrue);
+      expect(Platillo.urlFoto('https://cdn.test/a.jpg'), 'https://cdn.test/a.jpg');
     });
 
     test('tolera campos nulos y categoría vacía', () {

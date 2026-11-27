@@ -9,7 +9,7 @@ import { Boton, BotonConfirmar, Campo, Cargando, Chip, Panel, useAviso, Vacio } 
 import { categoriasDisponibles, coincide, estadoPlatillo, validarPlatillo } from './utils/administracion';
 import { etiquetaImpuesto, impuestoIncluido } from './utils/impuestos';
 import { formatearCOP } from './utils/inventario';
-import { reducirImagen } from './utils/imagenes';
+import { reducirImagen, urlFoto } from './utils/imagenes';
 
 const FORM_VACIO = { nombre: '', descripcion: '', precio: '', categoria: 'Platos Principales', imagenUrl: '' };
 
@@ -30,7 +30,7 @@ function Foto({ src, alt, className = '' }) {
       </div>
     );
   }
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFallo(true)} className={`object-cover ${className}`} />;
+  return <img src={urlFoto(src)} alt={alt} loading="lazy" onError={() => setFallo(true)} className={`object-cover ${className}`} />;
 }
 
 function TarjetaPlatillo({ platillo, costo, onAbrir }) {
@@ -171,7 +171,7 @@ function FichaPlatillo({ platillo, platillos, recetas, insumos, mostrar, onGuard
 
         <details className="group">
           <summary className="cursor-pointer text-[13px] font-semibold text-orange-700 hover:text-espresso">Usar una foto desde internet</summary>
-          <Campo className="mt-2" type="url" value={form.imagenUrl.startsWith('data:') ? '' : form.imagenUrl} onChange={cambiar('imagenUrl')} placeholder="https://…/foto.jpg" aria-label="Dirección de la foto" />
+          <Campo className="mt-2" type="url" value={form.imagenUrl.startsWith('data:') || form.imagenUrl.startsWith('/api/') ? '' : form.imagenUrl} onChange={cambiar('imagenUrl')} placeholder="https://…/foto.jpg" aria-label="Dirección de la foto" />
         </details>
 
         {guardando && <p className="text-[13px] text-gray-500" role="status">Guardando…</p>}

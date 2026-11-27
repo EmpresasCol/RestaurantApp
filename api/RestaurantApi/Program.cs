@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using RestaurantApi;
@@ -150,6 +152,9 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddSignalR();
 builder.Services.AddScoped<DomicilioRealtimeService>();
 builder.Services.AddScoped<IInventarioService, InventarioService>();
+// Fotos de la carta en disco (volumen de Docker). Vacío = se guardan en la base como data URI.
+var fotos = new FotosPlatillos(builder.Configuration["Imagenes:Carpeta"]);
+builder.Services.AddSingleton(fotos);
 
 // Avisos al comensal: Web Push (VAPID) solo si están las claves Push:ClavePublica y Push:ClavePrivada.
 var pushOptions = builder.Configuration.GetSection("Push").Get<PushOptions>() ?? new PushOptions();
@@ -234,6 +239,20 @@ app.Use((context, next) =>
 });
 
 app.UseResponseCompression();
+
+// Fotos de la carta: nombre único por foto, así que el navegador y la app las cachean un año.
+if (fotos.Activa)
+{
+    var tipos = new FileExtensionContentTypeProvider();
+    tipos.Mappings[".heic"] = "image/heic";
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(fotos.Carpeta!),
+        RequestPath = FotosPlatillos.Ruta,
+        ContentTypeProvider = tipos,
+        OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable",
+    });
+}
 app.UseCors("Frontend");
 
 // Rastro de auditoría: toda escritura del personal (quién, qué ruta, resultado) y todo acceso
@@ -306,6 +325,21 @@ app.MapHub<ClienteHub>("/api/hubs/mesa").RequireRateLimiting("cliente-mesa");
 
 if (!pushOptions.ClavePublica.Any())
     app.Logger.LogInformation("Push:ClavePublica no está configurada: los comensales no recibirán avisos con la página cerrada.");
+
+// Fotos que siguen como data URI en la base (de antes de Imagenes:Carpeta): pasan a archivos una vez.
+if (fotos.Activa)
+{
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var movidas = await fotos.MoverDesdeLaBaseAsync(scope.ServiceProvider.GetRequiredService<RestauranteContext>());
+        if (movidas > 0) app.Logger.LogInformation("{Cantidad} foto(s) de la carta pasaron de la base a {Carpeta}", movidas, fotos.Carpeta);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "No se pudieron mover las fotos de la carta a disco; siguen en la base y se reintenta al reiniciar");
+    }
+}
 
 // Claves que siguen en texto plano (usuarios de la semilla que nunca han entrado): se avisan en el
 // log para cambiarlas. No se listan las claves, solo los usuarios.

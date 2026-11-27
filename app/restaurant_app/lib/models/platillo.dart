@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../config/api_config.dart';
+
 class Platillo {
   Platillo({
     required this.id,
@@ -33,11 +35,14 @@ class Platillo {
         nombre: json['nombre'] ?? '',
         descripcion: json['descripcion'] ?? '',
         precio: (json['precio'] as num?)?.toDouble() ?? 0.0,
-        imagenUrl: json['imagenUrl'],
+        imagenUrl: urlFoto(json['imagenUrl']),
         categoria: (json['categoria'] as String?)?.trim().isNotEmpty == true ? json['categoria'] : 'General',
         disponible: json['disponible'] != false,
         porcionesDisponibles: json['porcionesDisponibles'],
       );
+
+  /// Las fotos guardadas por la API llegan como "/api/imagenes/…": se piden a su servidor.
+  static String? urlFoto(String? url) => url != null && url.startsWith('/') ? '${ApiConfig.baseUrl}$url' : url;
 
   bool get agotado => !disponible || porcionesDisponibles == 0;
 

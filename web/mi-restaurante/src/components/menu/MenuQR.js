@@ -10,6 +10,7 @@ import CountUp from '../reactbits/CountUp/CountUp';
 import ClickSpark from '../reactbits/ClickSpark/ClickSpark';
 import { useMarca } from '../../context/MarcaContext';
 import { enlaceInstagram, enlaceWhatsapp } from '../../utils/marca';
+import { urlFoto } from '../../utils/imagenes';
 import HojaInferior from './HojaInferior';
 import { AvisoLlamada, BotonLlamar, BotonPedido, HojaMesa, ResumenMesa } from './MiMesa';
 import {
@@ -43,7 +44,7 @@ function FotoPlato({ platillo, className = '' }) {
   }
   return (
     <img
-      src={platillo.imagenUrl}
+      src={urlFoto(platillo.imagenUrl)}
       alt={platillo.nombre}
       loading="lazy"
       decoding="async"
