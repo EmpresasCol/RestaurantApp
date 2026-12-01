@@ -1,8 +1,8 @@
 {
   "name": "Qpro · Sistema para restaurantes",
   "short_name": "Qpro",
-  "start_url": "/RestaurantApp/landing/",
-  "scope": "/RestaurantApp/landing/",
+  "start_url": "/",
+  "scope": "/",
   "display": "browser",
   "background_color": "#FBF6F0",
   "theme_color": "#2A1D15",
