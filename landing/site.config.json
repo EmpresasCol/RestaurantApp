@@ -1,8 +1,8 @@
 {
   "nota": "Datos públicos de la landing. correo e instagram vacíos no se muestran. Cambia los valores y vuelve a compilar.",
-  "base": "/RestaurantApp/landing/",
-  "url": "https://empresascol.github.io/RestaurantApp/landing/",
-  "appUrl": "https://empresascol.github.io/RestaurantApp/",
+  "base": "/",
+  "url": "https://qpro.software/",
+  "appUrl": "https://app.qpro.software/",
   "contacto": {
     "whatsapp": "573018049468",
     "whatsappVisible": "+57 301 804 9468",
