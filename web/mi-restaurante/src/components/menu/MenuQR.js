@@ -18,7 +18,7 @@ import {
 } from '../../services/clienteMesa';
 
 const ease = [0.16, 1, 0.3, 1];
-const NOTAS_RAPIDAS = ['Sin cebolla', 'Sin salsas', 'Bien cocido', 'Término medio', 'Sin picante'];
+const NOTAS_RAPIDAS = ['Sin salsa', 'Salsa aparte'];
 
 const formatear = (valor) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(valor);
@@ -31,10 +31,26 @@ const MAX_POR_PLATO = 50;
 export const topePorciones = (platillo) =>
   agotado(platillo) ? 0 : Math.min(MAX_POR_PLATO, platillo?.porcionesDisponibles ?? MAX_POR_PLATO);
 
+// Encuadres de las fotos dentro de la carta entregada; se usa la imagen original intacta.
+const FOTOS_CARTA = {
+  'Mr. Chocosa': '35 195 204 374', 'Mr. Fresa': '549 200 201 368',
+  'Mr. Dulce': '35 595 204 377', 'Mr. Crocante': '549 602 201 370',
+  'Mr. Cereal': '35 1002 204 384', 'Mr. Esponjosa': '549 1000 201 385',
+};
+const fotoCarta = (p) => FOTOS_CARTA[(p?.nombre ?? '').split(' · ')[0]];
 const idCategoria = (nombre) => `cat-${nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
 function FotoPlato({ platillo, className = '' }) {
   const [fallo, setFallo] = useState(false);
+  const clipId = React.useId().replace(/:/g, '');
+  const encuadre = fotoCarta(platillo);
+  if (!platillo.imagenUrl && encuadre) {
+    const [x, y, width, height] = encuadre.split(' ');
+    return <svg viewBox={encuadre} className={`${className} bg-white`} role="img" aria-label={platillo.nombre}>
+      <defs><clipPath id={clipId}><rect x={x} y={y} width={width} height={height} /></clipPath></defs>
+      <image clipPath={`url(#${clipId})`} href={`${process.env.PUBLIC_URL || ''}/marca/carta-mrchicha.png`} width="1086" height="1448" />
+    </svg>;
+  }
   if (!platillo.imagenUrl || fallo) {
     return (
       <div className={`flex items-center justify-center bg-orange-50 ${className}`}>
@@ -140,12 +156,16 @@ function TarjetaPlato({ platillo, cantidad, onAbrir, onSumar, onRestar }) {
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.5, ease }}
       onClick={onAbrir}
+      tabIndex={0}
+      role="button"
+      aria-label={`Ver ${platillo.nombre}`}
+      onKeyDown={(e) => { if (e.target === e.currentTarget && ['Enter', ' '].includes(e.key)) { e.preventDefault(); onAbrir(); } }}
       className="group w-[72vw] max-w-[260px] shrink-0 cursor-pointer lg:w-auto lg:max-w-none"
     >
       <div className="relative overflow-hidden rounded-[20px] bg-gray-100 shadow-card transition-shadow duration-300 group-hover:shadow-lift">
         <FotoPlato
           platillo={platillo}
-          className={`aspect-[4/3] w-full transition-transform duration-700 ease-out group-hover:scale-[1.04] ${sinStock ? 'opacity-50 grayscale' : ''}`}
+          className={`${platillo.imagenUrl || fotoCarta(platillo) ? 'aspect-[4/3]' : 'h-20'} w-full transition-transform duration-700 ease-out group-hover:scale-[1.04] ${sinStock ? 'opacity-50 grayscale' : ''}`}
         />
         {sinStock ? (
           <span className="absolute bottom-3 left-3 right-3 rounded-full bg-white/95 px-3 py-2 text-center text-[13px] font-bold text-espresso shadow-card">
@@ -538,6 +558,16 @@ export default function MenuQR({ platillos, cargando, mesaId, numeroMesa, aviso,
             Por ahora los pedidos se hacen con el mesero. Mira la carta y toca «Llamar» cuando estés listo.
           </p>
         )}
+        <details className="mx-4 mt-4 rounded-2xl border border-gray-200 bg-white p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-espresso">Ver las cartas originales</summary>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {['carta-mrchicha', 'adiciones-mrchicha', 'carta-frecinea', 'toppings-frecinea'].map((carta) => (
+              <a key={carta} href={`${process.env.PUBLIC_URL || ''}/marca/${carta}.png`} target="_blank" rel="noreferrer" aria-label={`Abrir ${carta.replaceAll('-', ' ')} completa`}>
+                <img src={`${process.env.PUBLIC_URL || ''}/marca/${carta}.png`} alt={carta.replaceAll('-', ' ')} loading="lazy" className="h-auto w-full rounded-xl" />
+              </a>
+            ))}
+          </div>
+        </details>
         {marca.mensajeBienvenida && (
           <p className="mx-4 mt-4 max-w-2xl text-[15px] leading-relaxed text-gray-600">{marca.mensajeBienvenida}</p>
         )}

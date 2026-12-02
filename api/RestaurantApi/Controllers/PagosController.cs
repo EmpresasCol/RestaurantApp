@@ -139,7 +139,7 @@ namespace RestaurantApi.Controllers
             var pagos = new List<(MetodoPago Metodo, decimal Monto, decimal? Recibido, int? AvisoId)>();
             foreach (var p in pagosDto)
             {
-                if (!Enum.TryParse<MetodoPago>(p.MetodoPago, true, out var metodo) || !Enum.IsDefined(metodo))
+                if (!Enum.TryParse<MetodoPago>(p.MetodoPago, true, out var metodo) || (metodo != MetodoPago.Efectivo && metodo != MetodoPago.QR))
                     return BadRequest(new { message = $"Método de pago inválido: {p.MetodoPago}" });
                 if (p.Monto <= 0)
                     return BadRequest(new { message = "Cada pago debe ser mayor que cero" });
@@ -273,7 +273,7 @@ namespace RestaurantApi.Controllers
         [HttpPost]
         public async Task<ActionResult<PagoDto>> PostPago(CrearPagoDto crearPago)
         {
-            if (!Enum.TryParse<MetodoPago>(crearPago.MetodoPago, true, out var metodoPagoEnum) || !Enum.IsDefined(metodoPagoEnum))
+            if (!Enum.TryParse<MetodoPago>(crearPago.MetodoPago, true, out var metodoPagoEnum) || (metodoPagoEnum != MetodoPago.Efectivo && metodoPagoEnum != MetodoPago.QR))
                 return BadRequest($"Método de pago inválido: {crearPago.MetodoPago}");
 
             if (crearPago.Monto <= 0)
@@ -349,7 +349,7 @@ namespace RestaurantApi.Controllers
             if (pago == null)
                 return NotFound();
 
-            if (!Enum.TryParse<MetodoPago>(dto.MetodoPago, true, out var metodo) || !Enum.IsDefined(metodo))
+            if (!Enum.TryParse<MetodoPago>(dto.MetodoPago, true, out var metodo) || (metodo != MetodoPago.Efectivo && metodo != MetodoPago.QR))
                 return BadRequest($"Método de pago inválido: {dto.MetodoPago}");
             if (dto.MontoPropina < 0)
                 return BadRequest("La propina no puede ser negativa");

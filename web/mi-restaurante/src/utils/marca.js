@@ -1,27 +1,27 @@
 // Marca del restaurante (Configuración del administrador): valores de fábrica, paleta derivada del
 // color elegido y su aplicación a la página. Reglas puras con prueba en __tests__/marca.test.js.
 
-export const COLOR_MARCA = '#C8955E';
-export const COLOR_ACCION = '#2A1D15';
+export const COLOR_MARCA = '#E5A000';
+export const COLOR_ACCION = '#78002C';
 /** El color de las acciones lleva texto blanco encima (botones): contraste AA mínimo. */
 export const CONTRASTE_MINIMO = 4.5;
 
 /** Lo mismo que GET api/configuracion responde sin nada guardado: el sistema se ve como siempre. */
 export const CONFIG_FABRICA = Object.freeze({
-  nombre: 'Qpro',
+  nombre: 'Mrchicha & Frecinea',
   eslogan: null,
   logo: null,
   colorMarca: COLOR_MARCA,
   colorAccion: COLOR_ACCION,
-  mensajeBienvenida: null,
-  horario: null,
-  whatsapp: null,
+  mensajeBienvenida: 'Bienvenido a Mrchicha & Frecinea. Elige tu antojo y disfruta en tu mesa.',
+  horario: '3:30 p. m. a 10:30 p. m.',
+  whatsapp: '573106654262',
   instagram: null,
   pedidosQR: true,
   pieFactura: null,
   logoEnFactura: false,
-  propinaSugerida: 10,
-  costoEnvio: 3000,
+  propinaSugerida: 5,
+  costoEnvio: 0,
   minutosAlerta: 10,
   minutosUrgente: 15,
   fechaActualizacion: null,
@@ -74,7 +74,7 @@ export const conteosLegibles = (marca, accion) => !esHex(marca) || !esHex(accion
 /** Escala 50–950 a partir del color de marca (el 500 es el color elegido). */
 export const escala = (hex) => {
   if (!esHex(hex)) return { ...ESCALA_CARAMELO };
-  if (hex.toUpperCase() === COLOR_MARCA) return { ...ESCALA_CARAMELO };
+  if (hex.toUpperCase() === '#C8955E') return { ...ESCALA_CARAMELO };
   const base = rgb(hex);
   return Object.fromEntries(TONOS.map((t) => {
     const p = MEZCLA[t];
@@ -128,7 +128,7 @@ export const aplicarMarca = (config, doc = typeof document === 'undefined' ? nul
 };
 
 /** Tasa de propina sugerida (0.1 = 10 %). */
-export const tasaPropina = (config = actual) => Math.max(0, Number(config?.propinaSugerida ?? 10)) / 100;
+export const tasaPropina = (config = actual) => Math.max(0, Number(config?.propinaSugerida ?? 5)) / 100;
 
 /** Enlace de WhatsApp con el número guardado (solo dígitos, con indicativo). Colombia por defecto. */
 export const enlaceWhatsapp = (numero) => {

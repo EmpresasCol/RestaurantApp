@@ -558,7 +558,8 @@ export const createUsuario = async (usuarioData) => {
       NombreUsuario: usuarioData.nombreUsuario,
       ClaveHash: usuarioData.clave,
       Nombre: usuarioData.nombre,
-      Rol: rolAEnum(usuarioData.rol)
+      Rol: rolAEnum(usuarioData.rol),
+      Roles: (usuarioData.roles ?? [usuarioData.rol]).map(rolAEnum)
     })
   });
   if (!response.ok) throw await errorDe(response, 'No se pudo crear el usuario');
@@ -570,7 +571,8 @@ export const updateUsuario = async (id, usuarioData) => {
     Id: id,
     NombreUsuario: usuarioData.nombreUsuario,
     Nombre: usuarioData.nombre,
-    Rol: rolAEnum(usuarioData.rol)
+    Rol: rolAEnum(usuarioData.rol),
+      Roles: (usuarioData.roles ?? [usuarioData.rol]).map(rolAEnum)
   };
   if (usuarioData.clave) dataBackend.ClaveHash = usuarioData.clave;
 

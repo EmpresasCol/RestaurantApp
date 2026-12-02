@@ -117,7 +117,7 @@ function Login() {
             <div role="status" className="mt-6 flex items-start gap-3 rounded-xl bg-purple-50 p-4">
               <Smartphone className="mt-0.5 shrink-0 text-purple-700" size={18} />
               <p className="text-[14px] font-medium text-purple-900">
-                Las cuentas de mesero entran por la app móvil de Qpro. Inicia sesión allí con el mismo usuario.
+                Las cuentas que solo tienen el cargo de mesera entran por la app móvil. Inicia sesión allí con el mismo usuario.
               </p>
             </div>
           )}
@@ -185,7 +185,7 @@ function Login() {
             </button>
           </form>
 
-          <p className="mt-10 text-[13px] text-gray-500">Meseros y domiciliarios usan la app móvil de Qpro.</p>
+          <p className="mt-10 text-[13px] text-gray-500">El cargo de mesera se usa en la app móvil. Cocina y caja se abren aquí.</p>
         </motion.div>
       </main>
     </div>

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using RestaurantApi.Models;
 
 namespace RestaurantApi.Dtos
@@ -9,6 +9,7 @@ namespace RestaurantApi.Dtos
         public string Nombre { get; set; } = string.Empty;
         public string NombreUsuario { get; set; } = string.Empty;
         public string Rol { get; set; } = string.Empty;
+        public string[] Roles { get; set; } = Array.Empty<string>();
         public bool Activo { get; set; } = true;
     }
 
@@ -29,6 +30,7 @@ namespace RestaurantApi.Dtos
         public string NombreUsuario { get; set; } = string.Empty;
 
         public RolUsuario Rol { get; set; }
+        public RolUsuario[]? Roles { get; set; }
 
         public string? ClaveHash { get; set; }
     }

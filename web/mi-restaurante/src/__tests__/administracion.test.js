@@ -57,7 +57,7 @@ describe('usuarios', () => {
   });
 
   test('un rol que no existe se rechaza', () => {
-    expect(validarUsuario({ ...base, rol: 'Gerente' })).toMatch(/rol/);
+    expect(validarUsuario({ ...base, rol: 'Gerente' })).toMatch(/cargo/);
   });
 
   test('las iniciales salen de las dos primeras palabras', () => {

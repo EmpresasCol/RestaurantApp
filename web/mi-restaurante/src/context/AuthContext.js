@@ -21,6 +21,7 @@ export function useAuth() {
 }
 
 // Roles permitidos en la web. Mesero está bloqueado: usa la app móvil.
+export const rolesDe = (u) => [...new Set([].concat(u?.roles ?? u?.role ?? u?.rol ?? []).map((r) => String(r).toLowerCase()))];
 const ROLES_WEB_PERMITIDOS = ['administrador', 'caja', 'cocina'];
 
 // El QR trae ?m=<código secreto de la mesa>. El número lo da la API a partir del código,
@@ -61,14 +62,15 @@ export function AuthProvider({ children }) {
 
       // Sesión guardada: el rol sale del JWT vigente, no de lo que diga localStorage.
       const payload = leerToken(obtenerToken());
-      const rol = payload?.role?.toLowerCase();
+      const roles = rolesDe(payload);
+      const rol = roles.includes('administrador') ? 'administrador' : roles.find((r) => ROLES_WEB_PERMITIDOS.includes(r));
       if (!payload || !ROLES_WEB_PERMITIDOS.includes(rol)) {
         borrarSesion();
         return;
       }
 
       const guardado = obtenerUsuarioGuardado() || {};
-      setUsuario({ ...guardado, id: Number(payload.sub), rol });
+      setUsuario({ ...guardado, id: Number(payload.sub), rol, roles });
     } finally {
       setCargando(false);
     }
@@ -79,10 +81,11 @@ export function AuthProvider({ children }) {
 
     try {
       const response = await api.login(username, password);
-      const rol = response.rol?.toLowerCase();
+      const roles = rolesDe(leerToken(response.token));
+      const rol = roles.includes('administrador') ? 'administrador' : roles.find((r) => ROLES_WEB_PERMITIDOS.includes(r));
 
       // Bloquear meseros: deben usar la aplicación móvil
-      if (rol === 'mesero') {
+      if (!rol && roles.includes('mesero')) {
         throw new Error(
           'Los meseros deben usar la aplicación móvil. Por favor, descarga la app en tu dispositivo móvil.'
         );
@@ -100,6 +103,7 @@ export function AuthProvider({ children }) {
         id: response.id,
         username: response.nombreUsuario,
         rol,
+        roles,
         nombre: response.nombre,
       };
 
@@ -128,19 +132,8 @@ export function AuthProvider({ children }) {
       return permisosRequeridos.includes('cliente');
     }
 
-    const rol = usuario.rol?.toLowerCase();
-
-    // ADMINISTRADOR: acceso total
-    if (rol === 'administrador') return true;
-
-    // CAJA: solo lo permitido por la lista
-    if (rol === 'caja') return permisosRequeridos.includes('caja');
-
-    // COCINA: solo la sección de cocina
-    if (rol === 'cocina') return permisosRequeridos.includes('cocina');
-
-    // MESERO u otros: bloqueado
-    return false;
+    const roles = rolesDe(usuario);
+    return roles.includes('administrador') || permisosRequeridos.some((r) => roles.includes(r));
   };
 
   const estaAutenticado = !!usuario;

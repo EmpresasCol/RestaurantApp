@@ -45,10 +45,10 @@ describe('Caja', () => {
     expect(within(tarjeta).getByRole('button', { name: /Cobrar \$\s?56\.000/ })).toBeInTheDocument();
   });
 
-  test('cobrar con propina del 10 % y efectivo exacto envía un solo cobro y muestra el cambio', async () => {
+  test('cobrar con propina del 5 % y efectivo exacto envía un solo cobro y muestra el cambio', async () => {
     api.getPedidosActivos.mockResolvedValue(pedidos);
     api.cobrarCuenta.mockResolvedValue({
-      factura: { numeroFactura: 'FV-00000007', total: 61600, items: [] }, recibido: 70000, cambio: 8400,
+      factura: { numeroFactura: 'FV-00000007', total: 58800, items: [] }, recibido: 70000, cambio: 11200,
     });
     render(<Facturacion />);
 
@@ -56,19 +56,19 @@ describe('Caja', () => {
     const panel = await screen.findByRole('dialog');
 
     expect(within(panel).getByRole('checkbox', { name: 'Cobrar el pedido 3' })).toBeDisabled();
-    fireEvent.click(within(panel).getByRole('radio', { name: /10 %/ }));
-    fireEvent.click(within(panel).getByRole('button', { name: /70\.000/ }));
-    expect(within(panel).getByText(/Cambio: \$\s?8\.400/)).toBeInTheDocument();
-    fireEvent.click(within(panel).getByRole('button', { name: /Cobrar \$\s?61\.600/ }));
+    fireEvent.click(within(panel).getByRole('radio', { name: /5 %/ }));
+    fireEvent.change(within(panel).getByLabelText(/Recibido del cliente/), { target: { value: '70000' } });
+    expect(within(panel).getByText(/Cambio: \$\s?11\.200/)).toBeInTheDocument();
+    fireEvent.click(within(panel).getByRole('button', { name: /Cobrar \$\s?58\.800/ }));
 
     await waitFor(() => expect(api.cobrarCuenta).toHaveBeenCalledWith({
-      pedidoIds: [1, 2], propina: 5600, pagos: [{ metodoPago: 'Efectivo', monto: 61600, recibido: 70000 }], nitCliente: null, nombreCliente: null, tipoIdCliente: null, correoCliente: null,
+      pedidoIds: [1, 2], propina: 2800, pagos: [{ metodoPago: 'Efectivo', monto: 58800, recibido: 70000 }], nitCliente: null, nombreCliente: null, tipoIdCliente: null, correoCliente: null,
     }));
     expect(await within(panel).findByText('Cambio a entregar')).toBeInTheDocument();
     expect(within(panel).getByText(/FV-00000007/)).toBeInTheDocument();
   });
 
-  test('desmarcar un pedido divide la cuenta y con tarjeta no se pide efectivo', async () => {
+  test('desmarcar un pedido divide la cuenta y con QR no se pide efectivo', async () => {
     api.getPedidosActivos.mockResolvedValue(pedidos);
     api.cobrarCuenta.mockResolvedValue({ factura: { numeroFactura: 'FV-1', total: 6000, items: [] }, recibido: null, cambio: 0 });
     render(<Facturacion />);
@@ -76,12 +76,12 @@ describe('Caja', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Cobrar \$\s?56\.000/ }));
     const panel = await screen.findByRole('dialog');
     fireEvent.click(within(panel).getByRole('checkbox', { name: 'Cobrar el pedido 1' }));
-    fireEvent.click(within(panel).getByRole('radio', { name: 'Tarjeta' }));
+    fireEvent.click(within(panel).getByRole('radio', { name: 'QR' }));
     expect(within(panel).queryByLabelText(/Recibido del cliente/)).not.toBeInTheDocument();
     fireEvent.click(within(panel).getByRole('button', { name: /Cobrar \$\s?6\.000/ }));
 
     await waitFor(() => expect(api.cobrarCuenta).toHaveBeenCalledWith(expect.objectContaining({
-      pedidoIds: [2], pagos: [{ metodoPago: 'Tarjeta', monto: 6000, recibido: null }],
+      pedidoIds: [2], pagos: [{ metodoPago: 'QR', monto: 6000, recibido: null }],
     })));
   });
 
@@ -97,17 +97,17 @@ describe('Caja', () => {
     const panel = await screen.findByRole('dialog');
     fireEvent.click(within(panel).getByRole('radio', { name: 'Cada quien lo suyo' }));
     fireEvent.click(within(panel).getByRole('button', { name: 'Agregar Hamburguesa' }));
-    fireEvent.click(within(panel).getByRole('radio', { name: 'Tarjeta' }));
+    fireEvent.click(within(panel).getByRole('radio', { name: 'QR' }));
     fireEvent.click(within(panel).getByRole('button', { name: /Cobrar \$\s?25\.000/ }));
 
     await waitFor(() => expect(api.cobrarCuenta).toHaveBeenCalledWith(expect.objectContaining({
-      lineas: [{ detalleId: 51, cantidad: 1 }], pagos: [{ metodoPago: 'Tarjeta', monto: 25000, recibido: null }],
+      lineas: [{ detalleId: 51, cantidad: 1 }], pagos: [{ metodoPago: 'QR', monto: 25000, recibido: null }],
     })));
     expect(await within(panel).findByText(/La mesa todavía debe \$\s?25\.000/)).toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: 'Cobrar lo que falta' })).toBeInTheDocument();
   });
 
-  test('pago mixto: parte en efectivo y el resto con tarjeta', async () => {
+  test('pago mixto: parte en efectivo y el resto con QR', async () => {
     api.getPedidosActivos.mockResolvedValue([pedidos[0]]);
     api.cobrarCuenta.mockResolvedValue({ factura: { numeroFactura: 'FV-3', total: 50000, items: [] }, recibido: null, cambio: 0, cuentaSaldada: true });
     render(<Facturacion />);
@@ -116,12 +116,12 @@ describe('Caja', () => {
     const panel = await screen.findByRole('dialog');
     fireEvent.click(within(panel).getByRole('button', { name: /Agregar otro pago/ }));
     fireEvent.change(within(panel).getAllByLabelText('Valor de este pago')[0], { target: { value: '30000' } });
-    fireEvent.click(within(within(panel).getByRole('radiogroup', { name: 'Método del pago 2' })).getByRole('radio', { name: 'Tarjeta' }));
+    fireEvent.click(within(within(panel).getByRole('radiogroup', { name: 'Método del pago 2' })).getByRole('radio', { name: 'QR' }));
     expect(within(panel).getByText(/Pagado \$\s?50\.000 de \$\s?50\.000 · completo/)).toBeInTheDocument();
     fireEvent.click(within(panel).getByRole('button', { name: /Cobrar \$\s?50\.000/ }));
 
     await waitFor(() => expect(api.cobrarCuenta).toHaveBeenCalledWith(expect.objectContaining({
-      pagos: [{ metodoPago: 'Efectivo', monto: 30000, recibido: null }, { metodoPago: 'Tarjeta', monto: 20000, recibido: null }],
+      pagos: [{ metodoPago: 'Efectivo', monto: 30000, recibido: null }, { metodoPago: 'QR', monto: 20000, recibido: null }],
     })));
   });
 
@@ -165,7 +165,7 @@ describe('Caja', () => {
     fireEvent.click(screen.getByRole('button', { name: /Cobrar \$\s?50\.000/ }));
     const panel = await screen.findByRole('dialog');
 
-    expect(within(panel).getByRole('radio', { name: 'Transferencia o QR' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(panel).getByRole('radio', { name: 'QR' })).toHaveAttribute('aria-checked', 'true');
     expect(await within(panel).findByAltText(/Foto de la transferencia/)).toHaveAttribute('src', 'data:image/jpeg;base64,AAAA');
     expect(api.getComprobanteCuenta).toHaveBeenCalledWith(9);
   });
@@ -191,7 +191,7 @@ describe('Caja', () => {
       pedidosAnulados: 0, valorAnulado: 0, cuentasAbiertas: 1, valorAbierto: 12000, domiciliosEnCurso: 0,
       base: 0, baseRegistrada: false, efectivoMesa: 65000, propinasEfectivo: 5000, efectivoDomicilios: 28000,
       efectivoEnDomiciliarios: [{ domiciliarioId: 3, nombre: 'Pedro', entregas: 1, total: 20000, domicilios: [8] }],
-      propinasPagadas: 0, retiros: 0, tarjeta: 40000, transferencias: 0, cerrada: false,
+      propinasPagadas: 0, retiros: 0, tarjeta: 0, transferencias: 40000, cerrada: false,
       porMetodo: [{ metodo: 'Efectivo', mesa: 60000, propinas: 5000, domicilios: 28000, total: 93000, cobros: 3 }],
     };
     api.getCierreCaja.mockResolvedValue(cierre);
@@ -206,13 +206,13 @@ describe('Caja', () => {
     fireEvent.change(screen.getByLabelText(/Base con que se abrió/), { target: { value: '50000' } });
     fireEvent.change(screen.getByLabelText('Efectivo contado'), { target: { value: '142000' } });
     expect(screen.getByText(/Faltan \$\s?1\.000/)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Total del cierre del datáfono'), { target: { value: '40000' } });
+    fireEvent.change(screen.getByLabelText('Lo que llegó al banco'), { target: { value: '40000' } });
     expect(screen.getByText('Cuadra')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar la caja' }));
     fireEvent.click(screen.getByRole('button', { name: /Toca otra vez: cerrar la caja/ }));
     await waitFor(() => expect(api.cerrarCaja).toHaveBeenCalledWith(expect.objectContaining({
-      fecha: expect.any(String), efectivoContado: 142000, propinasPagadas: 0, retiros: 0, tarjetaDatafono: 40000, transferenciasBanco: null,
+      fecha: expect.any(String), efectivoContado: 142000, propinasPagadas: 0, retiros: 0, tarjetaDatafono: null, transferenciasBanco: 40000,
     })));
     expect(api.abrirCaja).toHaveBeenCalledWith(expect.any(String), 50000);
     expect(await screen.findByText('Caja cerrada')).toBeInTheDocument();

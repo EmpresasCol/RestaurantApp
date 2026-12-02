@@ -401,3 +401,13 @@ React Bits Carousel sin marco, 24px de radio, 12px entre diapositivas, asomo de 
 - App móvil (Flutter, meseros y domiciliarios) sigue el sistema con los tokens en `app/restaurant_app/lib/theme/qpro_theme.dart` y las piezas de `lib/widgets/q.dart` (equivalentes a `ui.js`): Manrope incluida en la app (500 a 800, cifras tabulares), botón primario espresso de 48 o 56px, doble toque (`BotonConfirmar`) en lugar de diálogos, chips de estado, avisos en píldora, hojas inferiores de 28px, barra del carrito espresso de 64px con conteo caramelo. Clima claro: lienzo piedra 50 y tarjetas blancas con borde piedra 200. La mesa con algo listo para servir lleva borde verde; la que pidió la cuenta, petróleo.
 - Cocina: el pedido de mesa sin empezar muestra "Empezar a preparar" (un toque, anillo caramelo) antes de "Listo" (doble toque). Caja: la tarjeta de la mesa que pidió la cuenta desde la app va primero, con borde y aviso petróleo, y el botón "Cuenta" imprime la pre-cuenta de 80 mm.
 - Domicilios y NuevoDomicilio no se rediseñaron: solo heredan la paleta por el remapeo de Tailwind y conservan su estructura anterior (`rounded-lg`, `shadow-lg`, botones `orange-600` rellenos, spinners con borde). No son referencia de este sistema.
+
+## Perfil Mrchicha & Frecinea (1 de diciembre de 2026)
+
+Este despliegue usa la identidad entregada por el cliente: acento dorado `#E5A000`, acciones vino `#78002C` y los logos originales de Mr. Chicha y Frecinea. Se mantienen Manrope, las superficies, la jerarquía operativa y los objetivos táctiles del sistema. Los datos de marca y la propina se comparten mediante ConfiguracionRestaurante.
+
+La entrada al menú QR es una excepción deliberada a la curva general: contornos derivados del PNG, trazado de 2650 ms con desfases de 90 ms, fundido al color entre 3100 y 3800 ms, pausa hasta 5000 ms y salida hasta 5600 ms. Usa `0.5 - 0.5 * cos(pi * progreso)` según el TXT solicitado. Fondo blanco para conservar la imagen original. Con reducción de movimiento: logo estático 600 ms, controles deshabilitados. Los controles admiten teclado, el reloj se suspende en segundo plano y el componente limpia RAF, observador y listeners al salir.
+
+No se incorporan fotos sintéticas. Los seis encuadres de Mr. Chicha referencian directamente la carta del cliente, con recorte SVG acotado. Los ítems sin foto usan una cabecera compacta; la carta completa está a un toque. Todos los tamaños y precios provienen de `datos/mrchicha-frecinea/carta.json`.
+
+La gestión del personal selecciona cargos mediante casillas. Una persona puede tener Mesero, Cocina y Caja; su navegación web contiene la unión de Cocina y Caja. Las mesas se atienden desde la app móvil. Domicilios y proveedores no forman parte de este perfil.

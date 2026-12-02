@@ -135,7 +135,7 @@ public class AppMeseroTests
     }
 
     [Fact]
-    public async Task La_transferencia_exige_la_foto_y_cambiar_a_tarjeta_la_descarta()
+    public async Task La_transferencia_exige_la_foto_y_cambiar_a_efectivo_la_descarta()
     {
         using var ctx = TestDb.Crear();
         TestDb.CrearPedidoDirecto(ctx, 1, 1, estado: EstadoPedido.Entregado);
@@ -150,7 +150,7 @@ public class AppMeseroTests
         var foto = Assert.IsType<OkObjectResult>(await Cuentas(ctx).GetComprobante(conFoto.Id));
         Assert.Contains(Foto, foto.Value!.ToString());
 
-        var tarjeta = Solicitud(await Cuentas(ctx).Solicitar(new SolicitarCuentaDto { MesaId = TestDb.MesaUnoId, MetodoPago = "Tarjeta" }));
+        var tarjeta = Solicitud(await Cuentas(ctx).Solicitar(new SolicitarCuentaDto { MesaId = TestDb.MesaUnoId, MetodoPago = "Efectivo" }));
         Assert.False(tarjeta.TieneComprobante);
     }
 

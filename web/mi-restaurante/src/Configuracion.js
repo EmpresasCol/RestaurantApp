@@ -322,15 +322,7 @@ function PestanaOperacion({ form, cambiar }) {
         </div>
       </Seccion>
 
-      <Seccion titulo="Domicilios" detalle="El valor que se propone al crear un domicilio en la caja y el que paga quien pide por la página pública.">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Campo
-            label="Costo del envío" type="number" min="0" step="500" inputMode="numeric"
-            value={form.costoEnvio} onChange={(e) => cambiar('costoEnvio')(e.target.value)}
-            ayuda={`Se propone ${pesos(Number(form.costoEnvio) || 0)}; la caja puede cambiarlo en cada domicilio.`}
-          />
-        </div>
-      </Seccion>
+
 
       <Seccion titulo="Tiempos de cocina" detalle="Cuánto puede esperar una comanda antes de cambiar de color en la pantalla de cocina.">
         <div className="grid gap-3 sm:grid-cols-2">

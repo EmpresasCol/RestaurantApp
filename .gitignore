@@ -504,3 +504,6 @@ Thumbs.db
 .gemini/
 # Respaldos de la base (scripts/respaldo-bd.sh): nunca al repositorio
 respaldos/
+
+# Credenciales y entregables privados del cliente
+privado/

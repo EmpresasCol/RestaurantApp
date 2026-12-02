@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import {
-  BarChart3, ChefHat, LayoutGrid, LogOut, Package, QrCode, Receipt, Settings, Truck, Users, Utensils
+  BarChart3, ChefHat, LayoutGrid, LogOut, Package, QrCode, Receipt, Settings, Users, Utensils
 } from 'lucide-react';
 import * as api from './services/api';
 import Facturacion from './Facturacion';
@@ -10,6 +10,7 @@ import GeneradorQR from './GeneradorQR';
 import Login from './components/Login';
 import ProtectedRoute from './components/ProtectedRoute';
 import MenuQR from './components/menu/MenuQR';
+import LogoLoader from './components/menu/LogoLoader';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { MarcaProvider, useMarca } from './context/MarcaContext';
 import { useCambios } from './services/realtime';
@@ -18,8 +19,6 @@ import GestionPlatillos from './GestionPlatillos';
 import GestionUsuarios from './GestionUsuarios';
 import CocinaView from './CocinaView';
 import Inventario from './Inventario';
-import Domicilios from './Domicilios';
-import NuevoDomicilio from './NuevoDomicilio';
 import Configuracion from './Configuracion';
 
 // Secciones del personal por rol: id de vista, etiqueta e ícono.
@@ -28,7 +27,6 @@ const SECCIONES = {
     { id: 'menu', label: 'Carta', icon: LayoutGrid },
     { id: 'cocina', label: 'Cocina', icon: ChefHat, contador: true },
     { id: 'facturacion', label: 'Caja', icon: Receipt },
-    { id: 'domicilios', label: 'Domicilios', icon: Truck, incluye: ['domicilios-nuevo'] },
     { id: 'gestion-platillos', label: 'Platillos', icon: Utensils },
     { id: 'gestion-usuarios', label: 'Usuarios', icon: Users },
     { id: 'inventario', label: 'Inventario', icon: Package },
@@ -36,14 +34,15 @@ const SECCIONES = {
     { id: 'reportes', label: 'Reportes', icon: BarChart3 },
     { id: 'configuracion', label: 'Configuración', icon: Settings }
   ],
+  cocina: [{ id: 'cocina', label: 'Cocina', icon: ChefHat, contador: true }],
   caja: [
     { id: 'facturacion', label: 'Caja', icon: Receipt },
-    { id: 'domicilios', label: 'Domicilios', icon: Truck, incluye: ['domicilios-nuevo'] }
   ]
 };
 
 function BarraPersonal({ usuario, rol, vistaActual, onCambiar, pendientes, onSalir }) {
-  const secciones = SECCIONES[rol] ?? [];
+  const roles = usuario.roles ?? [rol];
+  const secciones = [...new Map(roles.flatMap((r) => SECCIONES[r] ?? []).map((s) => [s.id, s])).values()];
   const marca = useMarca();
   const iniciales = (usuario?.nombre ?? '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
@@ -90,7 +89,7 @@ function BarraPersonal({ usuario, rol, vistaActual, onCambiar, pendientes, onSal
         <div className="flex shrink-0 items-center gap-3">
           <div className="hidden text-right md:block">
             <p className="text-[14px] font-bold leading-tight text-espresso">{usuario?.nombre}</p>
-            <p className="text-[12px] font-medium capitalize text-gray-500">{usuario?.rol}</p>
+            <p className="text-[12px] font-medium capitalize text-gray-500">{(usuario?.roles ?? [usuario?.rol]).join(' · ')}</p>
           </div>
           <span className="grid h-9 w-9 place-items-center rounded-full bg-espresso text-[13px] font-bold text-white" aria-hidden="true">
             {iniciales}
@@ -113,6 +112,7 @@ function BarraPersonal({ usuario, rol, vistaActual, onCambiar, pendientes, onSal
 function AppContent() {
   const { usuario, esClienteQR, estaAutenticado, logout, cargando: cargandoAuth } = useAuth();
   const marca = useMarca();
+  const [entradaLista, setEntradaLista] = useState(false);
   const [vistaActual, setVistaActual] = useState('menu');
   const [pedidos, setPedidos] = useState([]);
   const [platillos, setPlatillos] = useState([]);
@@ -159,10 +159,9 @@ function AppContent() {
   useEffect(() => {
     if (usuario) {
       const rol = usuario.rol?.toLowerCase();
-      if (rol === 'cocina' && vistaActual !== 'cocina') {
-        setVistaActual('cocina');
-      } else if (rol === 'caja' && !['facturacion', 'domicilios', 'domicilios-nuevo'].includes(vistaActual)) {
-        setVistaActual('facturacion');
+      const permitidas = (usuario.roles ?? [rol]).flatMap((r) => SECCIONES[r] ?? []).map((s) => s.id);
+      if (rol !== 'administrador' && !permitidas.includes(vistaActual) && permitidas.length) {
+        setVistaActual(permitidas[0]);
       }
     }
   }, [usuario, vistaActual]);
@@ -225,7 +224,7 @@ function AppContent() {
             <CocinaView
               pedidos={pedidos}
               onActualizarPedidos={cargarPedidos}
-              incrustada={usuario?.rol?.toLowerCase() !== 'cocina'}
+              incrustada={true}
             />
           </ProtectedRoute>
         );
@@ -243,21 +242,6 @@ function AppContent() {
         return <ProtectedRoute permisos={['administrador']}><Configuracion /></ProtectedRoute>;
       case 'inventario':
         return <ProtectedRoute permisos={['administrador']}><Inventario /></ProtectedRoute>;
-      case 'domicilios':
-        return (
-          <ProtectedRoute permisos={['administrador', 'caja']}>
-            <Domicilios onNuevoDomicilio={() => setVistaActual('domicilios-nuevo')} />
-          </ProtectedRoute>
-        );
-      case 'domicilios-nuevo':
-        return (
-          <ProtectedRoute permisos={['administrador', 'caja']}>
-            <NuevoDomicilio
-              onVolver={() => setVistaActual('domicilios')}
-              onDomicilioCreado={() => cargarPedidos()} // recarga para que aparezcan en cocina
-            />
-          </ProtectedRoute>
-        );
       default:
         return renderMenu();
     }
@@ -279,13 +263,14 @@ function AppContent() {
   }
 
   if (esClienteQR) {
+    if (!entradaLista) return <LogoLoader onComplete={() => setEntradaLista(true)} />;
     return renderMenu();
   }
 
   const rol = usuario?.rol?.toLowerCase();
 
   // Cocina trabaja a pantalla completa con su propia cabecera.
-  if (rol === 'cocina') {
+  if (rol === 'cocina' && (usuario.roles ?? [rol]).length === 1) {
     return <div className="min-h-screen">{renderVistaActual()}</div>;
   }
 

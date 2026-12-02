@@ -5,7 +5,7 @@ import { Package, Boxes } from 'lucide-react';
 import { compras, mensajeError } from '../../services/inventarioApi';
 import BuscadorInsumo from './BuscadorInsumo';
 import EscanerCodigo from './EscanerCodigo';
-import { Boton, Campo, Panel, Selector } from './ui';
+import { Boton, Campo, Panel } from './ui';
 
 export default function AsociarCodigo({ abierto, codigo: codigoInicial = '', insumos, insumoFijo = null, proveedores = [], onCerrar, onAsociado, onCrearInsumo }) {
   const [insumo, setInsumo] = useState(insumoFijo);
@@ -148,10 +148,7 @@ export default function AsociarCodigo({ abierto, codigo: codigoInicial = '', ins
 
         <div className="grid grid-cols-2 gap-3">
           <Campo label="Precio de compra" type="number" min="0" step="any" inputMode="decimal" value={costo} onChange={(e) => setCosto(e.target.value)} placeholder="Opcional" />
-          <Selector label="Proveedor" value={proveedorId} onChange={(e) => setProveedorId(e.target.value)}>
-            <option value="">Sin proveedor</option>
-            {proveedores.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-          </Selector>
+
         </div>
 
         {error && <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-[14px] font-semibold text-red-800" role="alert">{error}</p>}

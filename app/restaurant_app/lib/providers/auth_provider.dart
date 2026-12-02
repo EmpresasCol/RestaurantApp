@@ -91,6 +91,7 @@ class AuthProvider with ChangeNotifier {
         nombre: datos['nombre'] ?? '',
         nombreUsuario: datos['nombreUsuario'] ?? usuario,
         rol: rol,
+        roles: (datos['roles'] as List? ?? []).map((r) => Usuario.rolDe(r.toString())).toList(),
       );
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_claveUsuario, json.encode(_usuario!.toJson()));

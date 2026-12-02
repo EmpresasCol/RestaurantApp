@@ -1,0 +1,1050 @@
+[
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Chocosa · 9 onz",
+    "precio": 11500,
+    "descripcion": "Brownie y Nutella.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Chocosa · 12 onz",
+    "precio": 13000,
+    "descripcion": "Brownie y Nutella.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Chocosa · 16 onz",
+    "precio": 14500,
+    "descripcion": "Brownie y Nutella.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Fresa · 9 onz",
+    "precio": 9000,
+    "descripcion": "Topping de fresa y salsa de fresa.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Fresa · 12 onz",
+    "precio": 10500,
+    "descripcion": "Topping de fresa y salsa de fresa.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Fresa · 16 onz",
+    "precio": 12000,
+    "descripcion": "Topping de fresa y salsa de fresa.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Dulce · 9 onz",
+    "precio": 10000,
+    "descripcion": "Lecherita, chips de chocolate blanco y Piazza.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Dulce · 12 onz",
+    "precio": 11500,
+    "descripcion": "Lecherita, chips de chocolate blanco y Piazza.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Dulce · 16 onz",
+    "precio": 13000,
+    "descripcion": "Lecherita, chips de chocolate blanco y Piazza.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Crocante · 9 onz",
+    "precio": 10500,
+    "descripcion": "Biscolata, galleta Chokis y arequipe.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Crocante · 12 onz",
+    "precio": 12000,
+    "descripcion": "Biscolata, galleta Chokis y arequipe.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Crocante · 16 onz",
+    "precio": 13500,
+    "descripcion": "Biscolata, galleta Chokis y arequipe.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Cereal · 9 onz",
+    "precio": 9500,
+    "descripcion": "Zucaritas, Chokokrispi y lecherita.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Cereal · 12 onz",
+    "precio": 11000,
+    "descripcion": "Zucaritas, Chokokrispi y lecherita.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Cereal · 16 onz",
+    "precio": 12500,
+    "descripcion": "Zucaritas, Chokokrispi y lecherita.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Esponjosa · 9 onz",
+    "precio": 9500,
+    "descripcion": "Masmelo, moritas y lecherita.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Esponjosa · 12 onz",
+    "precio": 11000,
+    "descripcion": "Masmelo, moritas y lecherita.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Mr. Chicha",
+    "nombre": "Mr. Esponjosa · 16 onz",
+    "precio": 12500,
+    "descripcion": "Masmelo, moritas y lecherita.",
+    "fuente": "carta-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Tamaños",
+    "nombre": "Chicha · 9 onz",
+    "precio": 5500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Tamaños",
+    "nombre": "Chicha · 12 onz",
+    "precio": 7000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Tamaños",
+    "nombre": "Chicha · 16 onz",
+    "precio": 8500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Fresas",
+    "nombre": "Tradicional · 9 onz",
+    "precio": 13000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Fresas",
+    "nombre": "Tradicional · 12 onz",
+    "precio": 17000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Fresas",
+    "nombre": "Tradicional · 16 onz",
+    "precio": 20000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Fresas",
+    "nombre": "Tradicional + 1 sabor de helado · 9 onz",
+    "precio": 16000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Fresas",
+    "nombre": "Tradicional + 1 sabor de helado · 12 onz",
+    "precio": 20000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Fresas",
+    "nombre": "Tradicional + 1 sabor de helado · 16 onz",
+    "precio": 23000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Frutal · 9 onz",
+    "precio": 16000,
+    "descripcion": "Fresas, crema de la casa y durazno.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Frutal · 12 onz",
+    "precio": 20000,
+    "descripcion": "Fresas, crema de la casa y durazno.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Frutal · 16 onz",
+    "precio": 23000,
+    "descripcion": "Fresas, crema de la casa y durazno.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Chocosa · 9 onz",
+    "precio": 19000,
+    "descripcion": "Fresas, crema de la casa, brownie y Nutella.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Chocosa · 12 onz",
+    "precio": 23000,
+    "descripcion": "Fresas, crema de la casa, brownie y Nutella.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Chocosa · 16 onz",
+    "precio": 26000,
+    "descripcion": "Fresas, crema de la casa, brownie y Nutella.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Crujiente · 9 onz",
+    "precio": 17000,
+    "descripcion": "Fresas, crema de la casa, Oreo, Minichips y arequipe.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Crujiente · 12 onz",
+    "precio": 21000,
+    "descripcion": "Fresas, crema de la casa, Oreo, Minichips y arequipe.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Crujiente · 16 onz",
+    "precio": 24000,
+    "descripcion": "Fresas, crema de la casa, Oreo, Minichips y arequipe.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Dulcinea · 9 onz",
+    "precio": 16000,
+    "descripcion": "Fresas, crema de la casa, chips de chocolate blanco y lecherita.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Dulcinea · 12 onz",
+    "precio": 20000,
+    "descripcion": "Fresas, crema de la casa, chips de chocolate blanco y lecherita.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Dulcinea · 16 onz",
+    "precio": 23000,
+    "descripcion": "Fresas, crema de la casa, chips de chocolate blanco y lecherita.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Crocante · 9 onz",
+    "precio": 17000,
+    "descripcion": "Fresas, crema de la casa, Zucaritas, Flips y arequipe.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Crocante · 12 onz",
+    "precio": 21000,
+    "descripcion": "Fresas, crema de la casa, Zucaritas, Flips y arequipe.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "La Crocante · 16 onz",
+    "precio": 24000,
+    "descripcion": "Fresas, crema de la casa, Zucaritas, Flips y arequipe.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "Chocofranui · 9 onz",
+    "precio": 17000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "Chocofranui · 12 onz",
+    "precio": 21000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Las especiales",
+    "nombre": "Chocofranui · 16 onz",
+    "precio": 25000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "La Frecinea",
+    "nombre": "La Frecinea",
+    "precio": 20000,
+    "descripcion": "Crema de la casa, fresas, chantilly, oblea, 1 sabor de helado y 1 salsa.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "La de compartir",
+    "nombre": "La de compartir · 32 onz",
+    "precio": 47000,
+    "descripcion": "Fresas, crema de la casa, 2 toppings y 1 salsa a elección.",
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Frappe",
+    "nombre": "Limonada de coco · sin leche",
+    "precio": 9000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Frappe",
+    "nombre": "Limonada de coco · con leche",
+    "precio": 10000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Frappe",
+    "nombre": "Maracuyá · sin leche",
+    "precio": 9000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Frappe",
+    "nombre": "Maracuyá · con leche",
+    "precio": 10000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Frappe",
+    "nombre": "Mora · sin leche",
+    "precio": 9000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Frappe",
+    "nombre": "Mora · con leche",
+    "precio": 10000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Frappe",
+    "nombre": "Micheladas con ginger",
+    "precio": 13000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Pinchos de fresa",
+    "nombre": "Pincho cubierto de chocolate",
+    "precio": 8000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Pinchos de fresa",
+    "nombre": "Pincho de masmelo",
+    "precio": 6000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Obleas",
+    "nombre": "Tradicional + 1 salsa",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Obleas",
+    "nombre": "Tradicional + 1 salsa + 1 topping",
+    "precio": 7000,
+    "descripcion": null,
+    "fuente": "carta-frecinea.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Galletas",
+    "nombre": "Kik Kat · Mr. Chicha",
+    "precio": 2500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Galletas",
+    "nombre": "Cocossette · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Galletas",
+    "nombre": "Galleta Oreo · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Galletas",
+    "nombre": "Galleta Milo · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Galletas",
+    "nombre": "Piazza · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Galletas",
+    "nombre": "Biscolata · Mr. Chicha",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Galletas",
+    "nombre": "Galleta Chokis · Mr. Chicha",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "MYM · Mr. Chicha",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Brownie · Mr. Chicha",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Jet · Mr. Chicha",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Chocofamo · Mr. Chicha",
+    "precio": 2500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Hersheys · Mr. Chicha",
+    "precio": 4000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Ferrero · Mr. Chicha",
+    "precio": 4000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Chokis Bolita · Mr. Chicha",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Chocobreak blanco · Mr. Chicha",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Salsas",
+    "nombre": "Esencia de kola · Mr. Chicha",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Salsas",
+    "nombre": "Salsa de chocolate · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Salsas",
+    "nombre": "Lecherita · Mr. Chicha",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Salsas",
+    "nombre": "Arequipe · Mr. Chicha",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Salsas",
+    "nombre": "Nutella · Mr. Chicha",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Salsas",
+    "nombre": "Salsa de fresa · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Salsas",
+    "nombre": "Salsa de kiwi · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Salsas",
+    "nombre": "Salsa de mora · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Zucaritas · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Chocokrispi · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Minichips · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Quipitos · Mr. Chicha",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Leche en polvo · Mr. Chicha",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Chips de chocolate · Mr. Chicha",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Moritas · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Masmelo · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Flips · Mr. Chicha",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Snacks",
+    "nombre": "Trozos de fresa · Mr. Chicha",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Adición de helado · Mr. Chicha",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Adición de durazno · Mr. Chicha",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Franui · Mr. Chicha",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Chantilly · Mr. Chicha",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Mr. Chicha",
+    "categoria": "Chocolates",
+    "nombre": "Helado · Mr. Chicha",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "adiciones-mrchicha.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Galletas",
+    "nombre": "Kik Kat · Frecinea",
+    "precio": 2500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Galletas",
+    "nombre": "Cocossette · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Galletas",
+    "nombre": "Galleta Oreo · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Galletas",
+    "nombre": "Galleta Milo · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Galletas",
+    "nombre": "Piazza · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Galletas",
+    "nombre": "Biscolata · Frecinea",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Galletas",
+    "nombre": "Galleta Chokis · Frecinea",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Chocolates",
+    "nombre": "MYM · Frecinea",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Chocolates",
+    "nombre": "Brownie · Frecinea",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Chocolates",
+    "nombre": "Jet · Frecinea",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Chocolates",
+    "nombre": "Chocofamo · Frecinea",
+    "precio": 2500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Chocolates",
+    "nombre": "Hersheys · Frecinea",
+    "precio": 4000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Chocolates",
+    "nombre": "Ferrero · Frecinea",
+    "precio": 4000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Chocolates",
+    "nombre": "Chokis Bolita · Frecinea",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Chocolates",
+    "nombre": "Chocobreak blanco · Frecinea",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Esencia de kola · Frecinea",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Salsa de chocolate · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Lecherita · Frecinea",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Arequipe · Frecinea",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Nutella · Frecinea",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Salsa de fresa · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Salsa de kiwi · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Salsa de mora · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Zucaritas · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Chocokrispi · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Minichips · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Quipitos · Frecinea",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Leche en polvo · Frecinea",
+    "precio": 1000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Chips de chocolate · Frecinea",
+    "precio": 2000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Moritas · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Masmelo · Frecinea",
+    "precio": 1500,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Chantilly · Frecinea",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Salsas",
+    "nombre": "Adición de durazno · Frecinea",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Adición de helado · Frecinea",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  },
+  {
+    "marca": "Frecinea",
+    "categoria": "Snacks",
+    "nombre": "Adición Franui · Frecinea",
+    "precio": 3000,
+    "descripcion": null,
+    "fuente": "toppings-frecinea.png"
+  }
+]

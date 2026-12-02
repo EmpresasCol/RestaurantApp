@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { POLLING_DOMICILIOS_MS, ordenarPorPrioridad, separarListos, transformarDomicilios } from "./utils/kds"
+import { POLLING_DOMICILIOS_MS, ordenarPorPrioridad, separarListos } from "./utils/kds"
 import { AlertCircle, BellRing, Check, ChefHat, Clock, LogOut, MapPin, MessageSquareText, PencilLine, Phone, Truck, User } from "lucide-react"
 import { useAuth } from "./context/AuthContext"
 import { useCambios } from "./services/realtime"
 import * as api from "./services/api"
-import { getDomiciliosActivos, actualizarEstadoDomicilio, prepararDomicilio } from "./services/domiciliosApi"
+import { actualizarEstadoDomicilio, prepararDomicilio } from "./services/domiciliosApi"
 import { useMarca } from "./context/MarcaContext"
 
 const ease = [0.16, 1, 0.3, 1]
@@ -221,7 +221,7 @@ function CocinaView({ pedidos = [], onActualizarPedidos, incrustada = false }) {
 
   const cargarTodosLosDatos = useCallback(async () => {
     try {
-      setDomicilios(transformarDomicilios(await getDomiciliosActivos()))
+      setDomicilios([])
     } catch (error) {
       console.error("Error al cargar domicilios:", error)
     }

@@ -5,11 +5,11 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Qpro</string>
+		<string>Mrchicha &amp; Frecinea</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Qpro usa la cámara para fotografiar el comprobante cuando la mesa paga por transferencia.</string>
+		<string>Mrchicha &amp; Frecinea usa la cámara para fotografiar el comprobante cuando la mesa paga por transferencia.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Qpro abre tus fotos para adjuntar el comprobante de una transferencia.</string>
+		<string>Mrchicha &amp; Frecinea abre tus fotos para adjuntar el comprobante de una transferencia.</string>
 		<key>UIBackgroundModes</key>
 		<array>
 			<string>remote-notification</string>

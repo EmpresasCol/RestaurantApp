@@ -35,6 +35,10 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Copiar el build compilado desde la etapa anterior
 COPY --from=builder /app/build /usr/share/nginx/html
 
+# Los adjuntos pueden conservar permisos 600 al copiarse. Nginx sirve como usuario
+# sin privilegios: todo recurso público debe poder leerse, incluidos los PNG de la carta.
+RUN chmod -R a+rX /usr/share/nginx/html
+
 # Exponer el puerto HTTP
 EXPOSE 80
 

@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,10 +18,10 @@ public class PagosYFacturasTests
         using var ctx = TestDb.Crear();
         TestDb.CrearPedidoDirecto(ctx, 1, 2, estado: EstadoPedido.Entregado); // 2 x 25.000 = 50.000
 
-        var r = await new PagosController(ctx).PostPago(new CrearPagoDto { PedidoId = 1, Monto = 50000m, MetodoPago = "Tarjeta" });
+        var r = await new PagosController(ctx).PostPago(new CrearPagoDto { PedidoId = 1, Monto = 50000m, MetodoPago = "QR" });
 
         var created = Assert.IsType<CreatedAtActionResult>(r.Result);
-        Assert.Equal("Tarjeta", ((PagoDto)created.Value!).MetodoPago);
+        Assert.Equal("QR", ((PagoDto)created.Value!).MetodoPago);
     }
 
     [Fact]

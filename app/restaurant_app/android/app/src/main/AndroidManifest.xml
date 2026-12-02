@@ -25,7 +25,7 @@
     </queries>
     
     <application
-        android:label="Qpro"
+        android:label="Mrchicha &amp; Frecinea"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         

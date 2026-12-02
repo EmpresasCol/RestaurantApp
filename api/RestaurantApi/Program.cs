@@ -1,4 +1,4 @@
-﻿using System.IO.Compression;
+using System.IO.Compression;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -58,11 +58,11 @@ builder.Services
                 var db = ctx.HttpContext.RequestServices.GetRequiredService<RestauranteContext>();
                 var actual = await db.Usuarios.AsNoTracking()
                     .Where(u => u.Id == id)
-                    .Select(u => new { u.Activo, u.Rol, u.NombreUsuario })
+
                     .FirstOrDefaultAsync();
                 if (actual == null || !actual.Activo)
                     Rechazar(ctx, "Usuario desactivado o inexistente");
-                else if (actual.Rol.ToString() != ctx.Principal?.FindFirst(QproClaims.Rol)?.Value)
+                else if (!actual.Roles.Select(r => r.ToString()).ToHashSet().SetEquals(ctx.Principal!.FindAll(QproClaims.Rol).Select(c => c.Value)))
                     Rechazar(ctx, "El rol del usuario cambió");
                 else if (UsuariosSistema.Es(actual.NombreUsuario))
                     Rechazar(ctx, "Usuario técnico");
@@ -173,7 +173,7 @@ builder.Services.AddHostedService<EnvioDocumentos>();
 
 // ── CORS: solo los frontends conocidos (Cors:Origenes separados por coma) ──
 var origenes = (builder.Configuration["Cors:Origenes"]
-                ?? "http://localhost:3000,http://localhost:3001,https://empresascol.github.io,https://qpro-web.onrender.com")
+                ?? "http://localhost:3000,http://localhost:3001,https://empresascol.github.io,https://qpro-web.onrender.com,https://mrchichayfrecinea.qpro.software")
     .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
 builder.Services.AddCors(options =>
@@ -284,6 +284,18 @@ app.Use(async (context, next) =>
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value?.ToLowerInvariant() ?? "";
+    var disabled = new[] { "/api/domicilios", "/api/publico/domicilios", "/api/domiciliarios", "/api/admin/domiciliarios", "/api/clientes", "/api/direcciones", "/api/compras/ordenes", "/api/compras/reposicion", "/api/compras/recepciones", "/api/inventario/proveedores" };
+    if (disabled.Any(prefix => path == prefix || path.StartsWith(prefix + "/")))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        await context.Response.WriteAsJsonAsync(new { message = "Este módulo no está habilitado en el restaurante" });
+        return;
+    }
+    await next();
+});
 
 // Tras cada escritura exitosa se avisa por SignalR qué tema cambió.
 app.Use(async (context, next) =>

@@ -58,15 +58,8 @@ test('el pedido que editó el mesero se resalta', () => {
   expect(screen.getByText(/El mesero cambió este pedido/)).toBeInTheDocument();
 });
 
-test('un domicilio se empieza a preparar igual que un pedido de mesa', async () => {
-  domiciliosApi.getDomiciliosActivos.mockResolvedValue([
-    { id: 4, estado: 'EnPreparacion', cocinaEmpezo: false, fechaPedido: new Date().toISOString(), clienteNombre: 'Laura', detalles: [] },
-  ]);
-  domiciliosApi.prepararDomicilio.mockResolvedValue(null);
+test('la cocina del restaurante no consulta ni muestra domicilios', () => {
   render(<CocinaView pedidos={[]} onActualizarPedidos={jest.fn()} />);
-
-  fireEvent.click(await screen.findByRole('button', { name: 'Empezar a preparar la orden 4' }));
-
-  await waitFor(() => expect(domiciliosApi.prepararDomicilio).toHaveBeenCalledWith(4));
-  expect(api.prepararPedido).not.toHaveBeenCalled();
+  expect(domiciliosApi.getDomiciliosActivos).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: /orden 4/ })).not.toBeInTheDocument();
 });

@@ -141,12 +141,12 @@ public class CajaCuentasTests
     }
 
     [Fact]
-    public async Task Con_tarjeta_el_recibido_no_aplica()
+    public async Task Con_qr_el_recibido_no_aplica()
     {
         using var ctx = TestDb.Crear();
         Entregado(ctx, 1, 1);
         var dto = Cobro(1);
-        dto.MetodoPago = "Tarjeta";
+        dto.MetodoPago = "QR";
         dto.Recibido = 1000m;
 
         var cobro = Ok(await Pagos(ctx).Cobrar(dto));
@@ -261,8 +261,8 @@ public class CajaCuentasTests
         var pagoId = ctx.Pagos.Single().Id;
 
         Assert.IsType<ConflictObjectResult>(await Pagos(ctx).PutPago(pagoId, new CrearPagoDto { MetodoPago = "Efectivo", MontoPropina = 5000m }));
-        Assert.IsType<NoContentResult>(await Pagos(ctx).PutPago(pagoId, new CrearPagoDto { MetodoPago = "Tarjeta", MontoPropina = 0m }));
-        Assert.Equal(MetodoPago.Tarjeta, ctx.Pagos.AsNoTracking().Single().MetodoPago);
+        Assert.IsType<NoContentResult>(await Pagos(ctx).PutPago(pagoId, new CrearPagoDto { MetodoPago = "QR", MontoPropina = 0m }));
+        Assert.Equal(MetodoPago.QR, ctx.Pagos.AsNoTracking().Single().MetodoPago);
     }
 
     [Fact]
@@ -319,7 +319,7 @@ public class CajaCuentasTests
     {
         using var ctx = TestDb.Crear();
         Pagado(ctx, 1, TestDb.MesaUnoId, TestDb.MeseroId, "Efectivo", 2000m, 12);
-        Pagado(ctx, 2, TestDb.MesaDosId, TestDb.MeseroId, "Tarjeta", 0m, 13);
+        Pagado(ctx, 2, TestDb.MesaDosId, TestDb.MeseroId, "QR", 0m, 13);
         DomicilioEntregado(ctx, 70, "Nequi", 14);
 
         var cierre = (await new ReportesController(ctx).Cierre(Dia)).Value!;

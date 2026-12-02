@@ -135,7 +135,7 @@ export default function FacturasDia({ fecha, onFecha, version, mostrar, fiscal =
 
       {!facturas ? <Cargando filas={4} /> : visibles.length === 0 ? (
         <div className="rounded-2xl border border-gray-200 bg-white">
-          <Vacio icono={FileText} titulo={facturas.length ? 'Ninguna factura coincide' : 'No hay facturas este día'} texto={facturas.length ? 'Prueba con otra búsqueda.' : 'Cada cobro de mesa y cada domicilio entregado emite su documento con número consecutivo.'} />
+          <Vacio icono={FileText} titulo={facturas.length ? 'Ninguna factura coincide' : 'No hay facturas este día'} texto={facturas.length ? 'Prueba con otra búsqueda.' : 'Cada cobro de mesa emite su documento con número consecutivo.'} />
         </div>
       ) : (
         <>

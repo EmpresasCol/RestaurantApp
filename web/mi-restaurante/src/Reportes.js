@@ -35,7 +35,6 @@ function Leyenda() {
   return (
     <div className="flex gap-4 text-[13px] text-gray-600" aria-hidden="true">
       <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: COLOR_MESA }} />Mesa</span>
-      <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: COLOR_DOMICILIO }} />Domicilio</span>
     </div>
   );
 }
@@ -123,7 +122,7 @@ function Reportes() {
         <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-espresso">Reportes</h1>
-            <p className="mt-1 text-[15px] text-gray-500">Lo cobrado en mesa y domicilio, con el precio con que se vendió cada plato.</p>
+            <p className="mt-1 text-[15px] text-gray-500">Lo cobrado en mesa, con el precio con que se vendió cada plato.</p>
           </div>
           {r && r.numeroVentas > 0 && (
             <Boton variante="secundario" onClick={exportar}><Download size={16} aria-hidden="true" />Exportar CSV</Boton>
@@ -160,7 +159,7 @@ function Reportes() {
 
         {!r ? <Cargando filas={5} /> : r.numeroVentas === 0 ? (
           <div className="rounded-2xl border border-gray-200 bg-white">
-            <Vacio icono={BarChart3} titulo="No hay ventas en este periodo" texto="Los reportes cuentan lo cobrado: cuentas de mesa pagadas y domicilios entregados." />
+            <Vacio icono={BarChart3} titulo="No hay ventas en este periodo" texto="Los reportes cuentan lo cobrado: cuentas de mesa pagadas." />
           </div>
         ) : (
           <div className="space-y-6">
@@ -171,7 +170,7 @@ function Reportes() {
                 <dd className="tabular text-[12px] text-gray-500">{etiquetaImpuesto()}: {pesos(impuestoIncluido(r.ventas))}</dd>
               </div>
               {[
-                ['Cuentas y domicilios', r.numeroVentas, null],
+                ['Cuentas de mesa', r.numeroVentas, null],
                 ['Ticket promedio', pesos(r.ticketPromedio), null],
                 ['Propinas', pesos(r.propinas), 'Aparte de las ventas'],
                 ['Anulados', r.pedidosAnulados, pesos(r.valorAnulado)],
@@ -194,7 +193,6 @@ function Reportes() {
                       <YAxis tickFormatter={ejeMiles} tick={{ fontSize: 12, fill: '#57534E' }} axisLine={false} tickLine={false} width={52} />
                       <Tooltip content={<Globo titulo={diaCorto} />} cursor={{ fill: '#F5F5F4' }} />
                       <Bar dataKey="mesa" name="Mesa" stackId="v" fill={COLOR_MESA} stroke="#fff" strokeWidth={2} maxBarSize={36} />
-                      <Bar dataKey="domicilios" name="Domicilio" stackId="v" fill={COLOR_DOMICILIO} stroke="#fff" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={36} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -268,7 +266,7 @@ function Reportes() {
               )}
             </Bloque>
 
-            <Bloque titulo="Meseros" detalle="Pedidos tomados con la app; los del QR y los domicilios no cuentan aquí">
+            <Bloque titulo="Meseros" detalle="Pedidos tomados con la app; los del QR no cuentan aquí">
               {r.meseros.length === 0 ? (
                 <p className="text-[14px] text-gray-500">Ningún mesero tomó pedidos cobrados en este periodo.</p>
               ) : (

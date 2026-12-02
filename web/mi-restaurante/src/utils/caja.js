@@ -7,9 +7,7 @@ export const pesos = (valor) => cop.format(Math.round(Number(valor) || 0));
 
 export const METODOS = [
   { id: 'Efectivo', label: 'Efectivo' },
-  { id: 'Tarjeta', label: 'Tarjeta' },
-  { id: 'QR', label: 'Transferencia o QR', ayuda: 'Nequi, Daviplata, Bancolombia' },
-  { id: 'Otro', label: 'Otro' },
+  { id: 'QR', label: 'QR' },
 ];
 
 export const nombreMetodo = (m) => METODOS.find((x) => x.id === m)?.label ?? m;

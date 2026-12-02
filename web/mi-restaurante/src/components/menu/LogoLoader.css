@@ -1,0 +1,8 @@
+.mf-loader { min-height: 100svh; display: grid; place-items: center; position: relative; background: #fff; color: #78002c; padding: 24px; }
+.mf-loader svg { width: min(58vw, 620px); max-width: 84vw; height: auto; overflow: hidden; }
+.mf-loader-controls { position: absolute; right: 24px; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+.mf-loader-controls button { min-height: 44px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.mf-loader-controls button:hover { background: #fce7ef; }
+.mf-loader-controls button:focus-visible { outline: 2px solid #78002c; outline-offset: 2px; }
+.mf-loader-controls button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 500px) { .mf-loader svg { width: 84vw; } }

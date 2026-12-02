@@ -98,7 +98,7 @@ describe('Usuarios', () => {
 
     const dialogo = await screen.findByRole('dialog');
     expect(within(dialogo).queryByRole('button', { name: /eliminar/i })).not.toBeInTheDocument();
-    expect(within(dialogo).getByRole('radio', { name: /Caja/ })).toBeDisabled();
+    expect(within(dialogo).getByRole('checkbox', { name: /Caja/ })).toBeDisabled();
   });
 
   test('crear un usuario valida la clave antes de llamar a la API', async () => {

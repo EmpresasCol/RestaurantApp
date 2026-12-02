@@ -89,8 +89,7 @@ namespace RestaurantApi.Services
             {
                 new Claim(QproClaims.Id, usuario.Id.ToString()),
                 new Claim(QproClaims.Usuario, usuario.NombreUsuario),
-                new Claim(QproClaims.Rol, usuario.Rol.ToString()),
-            };
+            }.Concat(usuario.Roles.Select(r => new Claim(QproClaims.Rol, r.ToString())));
 
             var token = new JwtSecurityToken(
                 issuer: _opciones.Issuer,

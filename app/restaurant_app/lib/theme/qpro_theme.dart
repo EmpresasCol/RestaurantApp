@@ -24,7 +24,7 @@ abstract final class QColors {
     final m = marca.colorMarca, a = marca.colorAccion;
     espresso = a;
     espressoRaised = Color.lerp(a, const Color(0xFFFFFFFF), 0.08)!;
-    if (m == Marca.colorMarcaFabrica) {
+    if (m == const Color(0xFFC8955E)) {
       caramel = m;
       caramelDeep = const Color(0xFF865B35);
       caramelLight = const Color(0xFFEBD3B6);

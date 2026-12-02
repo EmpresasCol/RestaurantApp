@@ -1,0 +1,1 @@
+ALTER TABLE Usuarios ADD COLUMN RolesAsignados VARCHAR(100) NULL;

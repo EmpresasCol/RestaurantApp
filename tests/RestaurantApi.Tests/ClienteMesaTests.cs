@@ -86,7 +86,7 @@ public class ClienteMesaTests
         Servir(ctx, uno.Id, dos.Id);
 
         await TestDb.Sesion(new PagosController(ctx), TestDb.AdminId, RolUsuario.Caja)
-            .Cobrar(new CrearCobroDto { PedidoIds = { uno.Id }, MetodoPago = "Tarjeta" });
+            .Cobrar(new CrearCobroDto { PedidoIds = { uno.Id }, MetodoPago = "QR" });
 
         var s = Seguir(ctx, uno.Seguimiento);
         Assert.Equal(25000m, s.Cuenta.Pagado);

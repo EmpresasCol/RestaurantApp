@@ -5,7 +5,7 @@ import { motion } from 'motion/react';
 import { Calculator, FileText, Landmark, LayoutGrid, Receipt } from 'lucide-react';
 import * as api from './services/api';
 import { useCambios } from './services/realtime';
-import { actualizarEstadoDomicilio, getDomiciliosActivos, getLiquidaciones, liquidarDomiciliario } from './services/domiciliosApi';
+import { actualizarEstadoDomicilio, liquidarDomiciliario } from './services/domiciliosApi';
 import { ease, useAviso } from './components/inventario/ui';
 import PorCobrar from './components/caja/PorCobrar';
 import CobroPanel from './components/caja/CobroPanel';
@@ -17,8 +17,8 @@ import { agruparCuentas, hoyLocal, pesos } from './utils/caja';
 
 const TITULOS = {
   mesas: ['Mesas', 'Todas las mesas con su estado, lo que deben y quién está llamando.'],
-  cobrar: ['Caja', 'Cuentas abiertas por mesa, domicilios en curso y el efectivo de los domiciliarios.'],
-  facturas: ['Facturas', 'Lo cobrado en el día (mesas y domicilios), con su detalle para reimprimir.'],
+  cobrar: ['Caja', 'Cuentas abiertas de las mesas del restaurante.'],
+  facturas: ['Facturas', 'Lo cobrado en el día, con su detalle para reimprimir.'],
   cierre: ['Cierre de caja', 'Abre con la base, cuenta el cajón al final y compáralo con lo que dice el sistema.'],
   fiscal: ['Datos fiscales', 'El restaurante como vendedor, el impuesto, las numeraciones de la DIAN y la facturación electrónica.'],
 };
@@ -49,9 +49,9 @@ function Facturacion({ esAdmin = false }) {
     try {
       const [p, d, s, l] = await Promise.all([
         api.getPedidosActivos(),
-        getDomiciliosActivos().catch(() => []),
+        Promise.resolve([]),
         api.getSolicitudesCuenta().catch(() => []),
-        getLiquidaciones().catch(() => []),
+        Promise.resolve([]),
       ]);
       setPedidos(p);
       setSolicitudes(s);

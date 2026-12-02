@@ -28,6 +28,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
       - ./restaurantebd.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./datos/mrchicha-frecinea/instalar.sql:/docker-entrypoint-initdb.d/02-cliente.sql:ro
     networks:
       - restaurant-network
     healthcheck:

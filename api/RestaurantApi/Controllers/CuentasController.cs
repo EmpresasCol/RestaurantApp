@@ -20,7 +20,7 @@ namespace RestaurantApi.Controllers
         public const int MaximoComprobante = 2_000_000;
         public const int MaximoPagos = 20;
 
-        private static readonly string[] Metodos = { nameof(MetodoPago.Efectivo), nameof(MetodoPago.Tarjeta), nameof(MetodoPago.QR) };
+        private static readonly string[] Metodos = { nameof(MetodoPago.Efectivo), nameof(MetodoPago.QR) };
 
         private readonly RestauranteContext _context;
 
@@ -203,7 +203,7 @@ namespace RestaurantApi.Controllers
             {
                 var metodo = Metodos.FirstOrDefault(m => m.Equals(p.MetodoPago?.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (metodo == null)
-                    return "El método de pago debe ser Efectivo, Tarjeta o QR";
+                    return "El método de pago debe ser Efectivo o QR";
                 if (p.Monto <= 0)
                     return "Cada pago debe ser mayor que cero";
                 if (metodo != nameof(MetodoPago.QR)) continue;

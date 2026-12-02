@@ -70,7 +70,7 @@ public class OcupacionesTests
         var dos = await PedirConMeseroAsync(ctx, 2);
         Servir(ctx, uno.Id, dos.Id);
 
-        var cobro = await Caja(ctx).Cobrar(new CrearCobroDto { PedidoIds = { uno.Id }, MetodoPago = "Tarjeta" });
+        var cobro = await Caja(ctx).Cobrar(new CrearCobroDto { PedidoIds = { uno.Id }, MetodoPago = "QR" });
 
         Assert.False(((CobroDto)((OkObjectResult)cobro.Result!).Value!).CuentaSaldada);
         Assert.True(ctx.Ocupaciones.AsNoTracking().Single().Abierta);
@@ -123,7 +123,7 @@ public class OcupacionesTests
         using var ctx = TestDb.Crear();
         var primera = await PedirPorQrAsync(ctx);
         Servir(ctx, primera.Id);
-        await Caja(ctx).Cobrar(new CrearCobroDto { PedidoIds = { primera.Id }, MetodoPago = "Tarjeta" });
+        await Caja(ctx).Cobrar(new CrearCobroDto { PedidoIds = { primera.Id }, MetodoPago = "QR" });
 
         var segunda = await PedirPorQrAsync(ctx);
 

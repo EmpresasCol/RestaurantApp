@@ -7,16 +7,17 @@ import { useAuth } from './context/AuthContext';
 import { Boton, BotonConfirmar, Campo, Cargando, Chip, Lista, Panel, useAviso, Vacio } from './components/inventario/ui';
 import { coincide, iniciales, ROLES, validarUsuario } from './utils/administracion';
 
-const FORM_VACIO = { nombre: '', nombreUsuario: '', rol: 'Caja', clave: '', confirmarClave: '' };
+const FORM_VACIO = { nombre: '', nombreUsuario: '', rol: 'Caja', roles: ['Caja'], clave: '', confirmarClave: '' };
 const rolDe = (id) => ROLES.find((r) => r.id === id);
 
-function Acceso({ rol }) {
-  const web = rolDe(rol)?.acceso === 'Web';
+function Acceso({ rol, roles = [rol] }) {
+  const web = roles.some((r) => rolDe(r)?.acceso === 'Web');
+  const movil = roles.includes('Mesero');
   const Icono = web ? Monitor : Smartphone;
   return (
     <span className="inline-flex items-center gap-1.5 text-[13px] text-gray-500">
       <Icono size={15} aria-hidden="true" />
-      {web ? 'Web' : 'App móvil'}
+      {web && movil ? 'Web y app' : web ? 'Web' : 'App móvil'}
     </span>
   );
 }
@@ -28,7 +29,7 @@ function FichaUsuario({ usuario, esPropio, mostrar, onGuardado }) {
   const edicion = !!usuario;
 
   useEffect(() => {
-    setForm(usuario ? { nombre: usuario.nombre, nombreUsuario: usuario.nombreUsuario, rol: usuario.rol, clave: '', confirmarClave: '' } : FORM_VACIO);
+    setForm(usuario ? { nombre: usuario.nombre, nombreUsuario: usuario.nombreUsuario, rol: usuario.rol, roles: usuario.roles?.length ? usuario.roles : [usuario.rol], clave: '', confirmarClave: '' } : FORM_VACIO);
   }, [usuario]);
 
   const cambiar = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }));
@@ -38,7 +39,7 @@ function FichaUsuario({ usuario, esPropio, mostrar, onGuardado }) {
     const error = validarUsuario(form, { edicion });
     if (error) return mostrar(error, 'error');
 
-    const datos = { nombre: form.nombre.trim(), nombreUsuario: form.nombreUsuario.trim(), rol: form.rol, clave: form.clave };
+    const datos = { nombre: form.nombre.trim(), nombreUsuario: form.nombreUsuario.trim(), rol: form.roles[0], roles: form.roles, clave: form.clave };
     setGuardando(true);
     try {
       if (edicion) {
@@ -47,7 +48,7 @@ function FichaUsuario({ usuario, esPropio, mostrar, onGuardado }) {
         onGuardado(usuario.id);
       } else {
         const creado = await api.createUsuario(datos);
-        mostrar(`${datos.nombre} ya puede entrar por ${rolDe(datos.rol).acceso === 'Web' ? 'la web' : 'la app móvil'}`);
+        mostrar(`${datos.nombre} ya tiene acceso según los cargos seleccionados`);
         onGuardado(creado.id);
       }
     } catch (err) {
@@ -60,7 +61,7 @@ function FichaUsuario({ usuario, esPropio, mostrar, onGuardado }) {
   return (
     <form id="form-usuario" onSubmit={guardar} className="space-y-5 p-5" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo label="Nombre completo" value={form.nombre} onChange={cambiar('nombre')} placeholder="Ana Ruiz" autoFocus={!edicion} autoComplete="off" />
+        <Campo label="Nombre completo" value={form.nombre} onChange={cambiar('nombre')} placeholder="Nombre de la persona" autoFocus={!edicion} autoComplete="off" />
         <Campo
           label="Usuario para entrar" value={form.nombreUsuario} onChange={cambiar('nombreUsuario')}
           placeholder="ana.caja" autoComplete="off" autoCapitalize="none" spellCheck={false}
@@ -69,11 +70,11 @@ function FichaUsuario({ usuario, esPropio, mostrar, onGuardado }) {
       </div>
 
       <fieldset>
-        <legend className="mb-1.5 text-[13px] font-semibold text-gray-600">Rol</legend>
+        <legend className="mb-1.5 text-[13px] font-semibold text-gray-600">Cargos (puedes seleccionar varios)</legend>
         {esPropio && <p className="mb-2 text-[13px] text-gray-500">No puedes cambiar tu propio rol; pídeselo a otro administrador.</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           {ROLES.map((r) => {
-            const activo = form.rol === r.id;
+            const activo = form.roles.includes(r.id);
             return (
               <label
                 key={r.id}
@@ -82,8 +83,9 @@ function FichaUsuario({ usuario, esPropio, mostrar, onGuardado }) {
                 } ${esPropio && !activo ? 'cursor-not-allowed opacity-50' : ''}`}
               >
                 <input
-                  type="radio" name="rol" value={r.id} checked={activo} onChange={cambiar('rol')}
-                  disabled={esPropio && !activo} className="mt-1 h-4 w-4 accent-espresso"
+                  type="checkbox" name="roles" value={r.id} checked={activo}
+                  onChange={() => setForm((f) => { const roles = activo ? f.roles.filter((v) => v !== r.id) : [...f.roles, r.id]; return { ...f, roles, rol: roles[0] }; })}
+                  disabled={esPropio} className="mt-1 h-4 w-4 accent-espresso"
                 />
                 <span className="min-w-0">
                   <span className="flex items-center justify-between gap-2">
@@ -145,9 +147,9 @@ function GestionUsuarios() {
   useEffect(() => { cargar(); }, [cargar]);
 
   const lista = useMemo(() => usuarios ?? [], [usuarios]);
-  const conteo = useMemo(() => Object.fromEntries(ROLES.map((r) => [r.id, lista.filter((u) => u.rol === r.id).length])), [lista]);
+  const conteo = useMemo(() => Object.fromEntries(ROLES.map((r) => [r.id, lista.filter((u) => (u.roles ?? [u.rol]).includes(r.id)).length])), [lista]);
   const visibles = lista
-    .filter((u) => !rol || u.rol === rol)
+    .filter((u) => !rol || (u.roles ?? [u.rol]).includes(rol))
     .filter((u) => !q.trim() || coincide(u.nombre, q) || coincide(u.nombreUsuario, q))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
@@ -183,7 +185,7 @@ function GestionUsuarios() {
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-espresso">Usuarios</h1>
-            <p className="mt-1 text-[15px] text-gray-500">Quién entra a Qpro, con qué rol y por dónde: la web o la app móvil.</p>
+            <p className="mt-1 text-[15px] text-gray-500">Asigna uno o varios cargos. Cocina y caja se abren en la web; mesera, en la app móvil.</p>
           </div>
           <Boton tamano="lg" onClick={() => setEditando('nuevo')}><Plus size={18} aria-hidden="true" />Nuevo usuario</Boton>
         </header>
@@ -233,8 +235,8 @@ function GestionUsuarios() {
                   </span>
                   <span className="block truncate text-[13px] text-gray-500">@{u.nombreUsuario}</span>
                 </span>
-                <span className="hidden w-28 sm:block"><Acceso rol={u.rol} /></span>
-                <Chip className="w-28 justify-center">{u.rol}</Chip>
+                <span className="hidden w-28 sm:block"><Acceso rol={u.rol} roles={u.roles} /></span>
+                <Chip className="max-w-56 justify-center">{(u.roles ?? [u.rol]).join(' · ')}</Chip>
               </button>
             ))}
           </Lista>
@@ -245,7 +247,7 @@ function GestionUsuarios() {
         abierto={editando !== null}
         onCerrar={cerrar}
         titulo={seleccionado ? seleccionado.nombre : 'Nuevo usuario'}
-        subtitulo={seleccionado ? `@${seleccionado.nombreUsuario} · ${seleccionado.rol}${seleccionado.activo === false ? ' · Desactivado: no puede entrar' : ''}` : 'Elige su rol: define qué ve y por dónde entra.'}
+        subtitulo={seleccionado ? `@${seleccionado.nombreUsuario} · ${(seleccionado.roles ?? [seleccionado.rol]).join(' · ')}${seleccionado.activo === false ? ' · Desactivado: no puede entrar' : ''}` : 'Selecciona los cargos que necesita esta persona.'}
         ancho="md:w-[620px]"
         pie={
           <div className="flex flex-wrap items-center gap-2">

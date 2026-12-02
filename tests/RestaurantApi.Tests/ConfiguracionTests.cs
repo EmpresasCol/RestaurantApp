@@ -29,9 +29,9 @@ public class ConfiguracionTests
 
         var c = (await new ConfiguracionController(ctx).Get()).Value!;
 
-        Assert.Equal("Qpro", c.Nombre);
+        Assert.Equal("Mrchicha & Frecinea", c.Nombre);
         Assert.Equal(ConfiguracionRestaurante.ColorMarcaPorDefecto, c.ColorMarca);
-        Assert.Equal(10, c.PropinaSugerida);
+        Assert.Equal(5, c.PropinaSugerida);
         Assert.True(c.PedidosQR);
     }
 

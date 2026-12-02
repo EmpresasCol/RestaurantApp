@@ -157,3 +157,19 @@ describe('[AUDITORÍA] Persistencia y seguridad de la sesión', () => {
     expect(ref.current.usuario.codigoMesa).toBeNull();
   });
 });
+
+
+test('los tres cargos se recuperan del JWT sin dar acceso administrativo', async () => {
+  api.login.mockResolvedValue({ ...respuestaLoginApi('Mesero'), token: jwtDePrueba(['Mesero', 'Cocina', 'Caja']) });
+  const { ref, unmount } = renderConAuth();
+  await act(() => ref.current.login({ username: 'grize', password: 'clave' }));
+  expect(ref.current.tienePermiso(['cocina'])).toBe(true);
+  expect(ref.current.tienePermiso(['caja'])).toBe(true);
+  expect(ref.current.tienePermiso(['administrador'])).toBe(false);
+  unmount();
+  localStorage.setItem('usuario', JSON.stringify({ roles: ['administrador'] }));
+  const { ref: restored } = renderConAuth();
+  await waitFor(() => expect(restored.current.cargando).toBe(false));
+  expect(restored.current.tienePermiso(['caja'])).toBe(true);
+  expect(restored.current.tienePermiso(['administrador'])).toBe(false);
+});

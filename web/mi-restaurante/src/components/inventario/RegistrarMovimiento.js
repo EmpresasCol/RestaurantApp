@@ -90,7 +90,7 @@ export default function RegistrarMovimiento({ abierto, onCerrar, onHecho, insumo
       abierto={abierto}
       onCerrar={onCerrar}
       titulo="Registrar movimiento"
-      subtitulo="Para lo que sale sin venderse o cambia de lugar. Lo que llega del proveedor se registra en Recibir."
+      subtitulo="Registra salidas, mermas, ajustes de existencias y traslados entre almacenes."
       pie={
         <div className="flex gap-2">
           <Boton variante="secundario" tamano="lg" onClick={onCerrar}>Cancelar</Boton>

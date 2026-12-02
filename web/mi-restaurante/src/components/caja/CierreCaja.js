@@ -2,7 +2,7 @@
 // compara con lo que dice el sistema (efectivo, datáfono y banco). Lo que falta resolver antes de
 // cerrar (mesas sin cobrar, domicilios en curso, efectivo de los domiciliarios) va arriba.
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Banknote, CheckCircle2, CreditCard, Landmark, Lock, Printer, Unlock } from 'lucide-react';
+import { AlertTriangle, Banknote, CheckCircle2, Landmark, Lock, Printer, Unlock } from 'lucide-react';
 import * as api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Boton, BotonConfirmar, Campo, Cargando, Chip } from '../inventario/ui';
@@ -184,7 +184,7 @@ export default function CierreCaja({ fecha, onFecha, version, mostrar, onLiquida
         </section>
       )}
 
-      <dl className="grid grid-cols-2 divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white lg:grid-cols-4 lg:divide-x">
+      <dl className="grid grid-cols-2 divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white lg:grid-cols-3 lg:divide-x">
         <div className="col-span-2 border-b border-gray-200 p-5 lg:col-span-1 lg:border-b-0">
           <dt className="text-[13px] font-semibold text-gray-500">Vendido en el día</dt>
           <dd className="tabular mt-1 text-[30px] font-extrabold tracking-[-0.02em] text-espresso">{pesos(vendido)}</dd>
@@ -195,11 +195,7 @@ export default function CierreCaja({ fecha, onFecha, version, mostrar, onLiquida
           <dd className="tabular mt-1 text-[24px] font-extrabold text-espresso">{cierre.cuentasMesa}</dd>
           <dd className="tabular text-[13px] text-gray-500">{pesos(cierre.ventasMesa)}</dd>
         </div>
-        <div className="p-5">
-          <dt className="text-[13px] font-semibold text-gray-500">Domicilios entregados</dt>
-          <dd className="tabular mt-1 text-[24px] font-extrabold text-espresso">{cierre.domicilios}</dd>
-          <dd className="tabular text-[13px] text-gray-500">{pesos(cierre.ventasDomicilio + cierre.envios)}</dd>
-        </div>
+
         <div className="col-span-2 border-t border-gray-200 p-5 lg:col-span-1 lg:border-t-0">
           <dt className="text-[13px] font-semibold text-gray-500">Propinas</dt>
           <dd className="tabular mt-1 text-[24px] font-extrabold text-espresso">{pesos(cierre.propinas)}</dd>
@@ -226,7 +222,6 @@ export default function CierreCaja({ fecha, onFecha, version, mostrar, onLiquida
               </span>
             </Fila>
             <Fila signo="+" concepto="Cobros de mesa en efectivo" detalle={`Incluye ${pesos(cierre.propinasEfectivo ?? 0)} de propinas en efectivo`} monto={cierre.efectivoMesa ?? 0} />
-            <Fila signo="+" concepto="Efectivo que entregaron los domiciliarios" detalle="O que se cobró en caja al entregar" monto={cierre.efectivoDomicilios ?? 0} />
             <Fila signo="−" concepto="Propinas pagadas al equipo" detalle="Si ya repartiste propinas con el efectivo del cajón">
               <span className="flex flex-wrap items-center gap-2">
                 <input aria-label="Propinas pagadas al equipo" type="number" min="0" step="100" inputMode="numeric" value={propinasPagadas} disabled={cerrada} onChange={(e) => setPropinasPagadas(e.target.value)} className={campoMonto} placeholder="0" />
@@ -267,12 +262,11 @@ export default function CierreCaja({ fecha, onFecha, version, mostrar, onLiquida
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-2xl border border-gray-200 bg-white p-4" aria-label="Tarjeta y transferencias">
-            <h2 className="text-[17px] font-extrabold text-espresso">Tarjeta y transferencias</h2>
-            <p className="mt-0.5 text-[13px] text-gray-500">Compara con el cierre del datáfono y con lo que muestra el banco o Nequi.</p>
+          <section className="rounded-2xl border border-gray-200 bg-white p-4" aria-label="Pagos por QR">
+            <h2 className="text-[17px] font-extrabold text-espresso">Pagos por QR</h2>
+            <p className="mt-0.5 text-[13px] text-gray-500">Compara los pagos por QR con los comprobantes recibidos.</p>
             <div className="mt-4 space-y-4">
               {[
-                { id: 'tarjeta', icono: CreditCard, titulo: 'Tarjeta (datáfono)', sistema: cierre.tarjeta ?? 0, etiqueta: 'Total del cierre del datáfono', v: datafono, set: setDatafono },
                 { id: 'transferencias', icono: Landmark, titulo: 'Transferencias y QR', sistema: cierre.transferencias ?? 0, etiqueta: 'Lo que llegó al banco', v: banco, set: setBanco },
               ].map(({ id, icono: Icono, titulo, sistema, etiqueta, v, set }) => (
                 <div key={id}>
@@ -332,7 +326,6 @@ export default function CierreCaja({ fecha, onFecha, version, mostrar, onLiquida
                 <th className="px-4 py-2">Método</th>
                 <th className="px-4 py-2 text-right">Mesa</th>
                 <th className="px-4 py-2 text-right">Propinas</th>
-                <th className="px-4 py-2 text-right">Domicilios</th>
                 <th className="px-4 py-2 text-right">Total</th>
               </tr>
             </thead>
@@ -342,7 +335,6 @@ export default function CierreCaja({ fecha, onFecha, version, mostrar, onLiquida
                   <td className="px-4 py-3 font-bold text-espresso">{m.metodo}<span className="block text-[12px] font-medium text-gray-500">{m.cobros} cobro{m.cobros === 1 ? '' : 's'}</span></td>
                   <td className="px-4 py-3 text-right">{pesos(m.mesa)}</td>
                   <td className="px-4 py-3 text-right">{pesos(m.propinas)}</td>
-                  <td className="px-4 py-3 text-right">{pesos(m.domicilios)}</td>
                   <td className="px-4 py-3 text-right font-extrabold text-espresso">{pesos(m.total)}</td>
                 </tr>
               ))}
@@ -352,7 +344,6 @@ export default function CierreCaja({ fecha, onFecha, version, mostrar, onLiquida
         <dl className="tabular space-y-1 border-t border-gray-200 px-4 py-3 text-[13px] text-gray-600">
           <div className="flex justify-between"><dt>Facturas emitidas</dt><dd>{cierre.facturasEmitidas ? `${cierre.facturasEmitidas} · ${cierre.primeraFactura} a ${cierre.ultimaFactura}` : 'Ninguna'}</dd></div>
           <div className="flex justify-between"><dt>{etiquetaImpuesto()} en las ventas</dt><dd>{pesos(impuestoIncluido(cierre.ventasMesa + cierre.ventasDomicilio))}</dd></div>
-          <div className="flex justify-between"><dt>Envíos de domicilio</dt><dd>{pesos(cierre.envios)}</dd></div>
           <div className="flex justify-between"><dt>Pedidos anulados</dt><dd>{cierre.pedidosAnulados} · {pesos(cierre.valorAnulado)}</dd></div>
         </dl>
       </section>

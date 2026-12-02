@@ -127,7 +127,7 @@ describe('tirilla', () => {
 
   test('sin datos fiscales sale la tirilla de antes', () => {
     const html = htmlFactura(factura({ documentos: [] }));
-    expect(html).toContain('<h1>Qpro</h1>');
+    expect(html).toContain('<h1>Mrchicha &amp; Frecinea</h1>');
     expect(html).toContain('Factura de venta');
   });
 

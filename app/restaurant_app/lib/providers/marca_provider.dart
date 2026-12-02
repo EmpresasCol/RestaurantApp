@@ -19,7 +19,7 @@ class MarcaProvider extends ChangeNotifier {
     });
   }
 
-  static const _clave = 'marca';
+  static const _clave = 'mrchicha-frecinea-marca';
 
   /// La vigente, para el código que no tiene contexto (reglas de la cuenta, valores por defecto).
   static Marca actual = const Marca();

@@ -117,7 +117,7 @@ void main() {
     test('partes iguales en centenas y la última cuadra el total', () {
       expect(partesIguales(50000, 3), [16700, 16700, 16600]);
       expect(partesIguales(0, 3), isEmpty);
-      expect(propinaSugerida(56500), 5700);
+      expect(propinaSugerida(56500), 2800);
     });
 
     test('lo pagado en una cuenta dividida ya no suma a la mesa', () {

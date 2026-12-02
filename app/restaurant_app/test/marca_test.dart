@@ -18,11 +18,11 @@ void main() {
     MarcaProvider.actual = const Marca();
   });
 
-  test('sin configuración la marca es la de Qpro', () {
+  test('sin configuración la marca es la del cliente', () {
     final m = Marca.fromJson(const {});
-    expect(m.nombre, 'Qpro');
+    expect(m.nombre, 'Mrchicha & Frecinea');
     expect(m.colorAccion, Marca.colorAccionFabrica);
-    expect(m.propinaSugerida, 10);
+    expect(m.propinaSugerida, 5);
     expect(m.logo, isNull);
   });
 
@@ -48,12 +48,12 @@ void main() {
     expect(QColors.caramel, const Color(0xFF4FA3AE));
     expect(QColors.caramelWash.computeLuminance(), greaterThan(0.8));
 
-    QColors.aplicar(const Marca());
+    QColors.aplicar(Marca.fromJson(const {'colorMarca': '#C8955E'}));
     expect(QColors.caramelDeep, const Color(0xFF865B35));
   });
 
   test('la propina sugerida usa la tasa configurada', () {
-    expect(propinaSugerida(56500), 5700);
+    expect(propinaSugerida(56500), 2800);
     expect(propinaSugerida(50000, 0.12), 6000);
     expect(propinaSugerida(50000, 0), 0);
   });

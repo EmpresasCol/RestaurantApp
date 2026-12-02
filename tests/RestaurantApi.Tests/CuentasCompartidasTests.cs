@@ -47,7 +47,7 @@ public class CuentasCompartidasTests
         Servido(ctx, 1, 2);
         var plato = Detalle(ctx, 1);
 
-        var primera = Ok(await Caja(ctx).Cobrar(new CrearCobroDto { Lineas = { new LineaCobroDto { DetalleId = plato, Cantidad = 1 } }, MetodoPago = "Tarjeta" }));
+        var primera = Ok(await Caja(ctx).Cobrar(new CrearCobroDto { Lineas = { new LineaCobroDto { DetalleId = plato, Cantidad = 1 } }, MetodoPago = "QR" }));
 
         Assert.Equal(Hamburguesa, primera.Factura.Total);
         Assert.Equal(1, Assert.Single(primera.Factura.Items).Cantidad);
@@ -117,7 +117,7 @@ public class CuentasCompartidasTests
     // ==================== PAGO MIXTO Y PARTES IGUALES ====================
 
     [Fact]
-    public async Task Pago_mixto_efectivo_y_tarjeta_en_una_sola_factura_con_su_cambio()
+    public async Task Pago_mixto_efectivo_y_qr_en_una_sola_factura_con_su_cambio()
     {
         using var ctx = TestDb.Crear();
         Servido(ctx, 1, 2); // 50.000
@@ -128,13 +128,13 @@ public class CuentasCompartidasTests
             Pagos =
             {
                 new PagoCobroDto { MetodoPago = "Efectivo", Monto = 30000m, Recibido = 50000m },
-                new PagoCobroDto { MetodoPago = "Tarjeta", Monto = 20000m }
+                new PagoCobroDto { MetodoPago = "QR", Monto = 20000m }
             }
         }));
 
         Assert.Equal(20000m, cobro.Cambio);
         Assert.Equal(50000m, cobro.Recibido);
-        Assert.Equal("Efectivo + Tarjeta", cobro.Factura.MetodoPago);
+        Assert.Equal("Efectivo + QR", cobro.Factura.MetodoPago);
         Assert.Equal(2, cobro.Factura.Pagos.Count);
         var pagos = ctx.Pagos.AsNoTracking().ToList();
         Assert.Equal(2, pagos.Count);
@@ -152,7 +152,7 @@ public class CuentasCompartidasTests
         {
             PedidoIds = { 1 },
             Propina = 5000m,
-            Pagos = montos.Select(m => new PagoCobroDto { MetodoPago = "Tarjeta", Monto = m }).ToList()
+            Pagos = montos.Select(m => new PagoCobroDto { MetodoPago = "QR", Monto = m }).ToList()
         };
 
         Assert.IsType<BadRequestObjectResult>((await Caja(ctx).Cobrar(Con(30000m, 20000m))).Result);  // falta la propina
@@ -173,7 +173,7 @@ public class CuentasCompartidasTests
         {
             PedidoIds = { 1 },
             Propina = 10000m,
-            Pagos = { new PagoCobroDto { MetodoPago = "Tarjeta", Monto = 55000m }, new PagoCobroDto { MetodoPago = "QR", Monto = 55000m } }
+            Pagos = { new PagoCobroDto { MetodoPago = "QR", Monto = 55000m }, new PagoCobroDto { MetodoPago = "QR", Monto = 55000m } }
         }));
 
         var pagos = ctx.Pagos.AsNoTracking().ToList();
@@ -244,7 +244,7 @@ public class CuentasCompartidasTests
         var qr = aviso.Pagos.Single(p => p.MetodoPago == "QR");
 
         // Otro método en lugar del avisado.
-        var otroMetodo = await Caja(ctx).Cobrar(new CrearCobroDto { PedidoIds = { 1 }, Propina = 5000m, MetodoPago = "Tarjeta" });
+        var otroMetodo = await Caja(ctx).Cobrar(new CrearCobroDto { PedidoIds = { 1 }, Propina = 5000m, MetodoPago = "QR" });
         // Mismos pagos pero sin propina.
         var sinPropina = await Caja(ctx).Cobrar(new CrearCobroDto
         {
@@ -326,7 +326,7 @@ public class CuentasCompartidasTests
     {
         using var ctx = TestDb.Crear();
         Servido(ctx, 1, 2);
-        Ok(await Caja(ctx).Cobrar(new CrearCobroDto { Lineas = { new LineaCobroDto { DetalleId = Detalle(ctx, 1), Cantidad = 1 } }, MetodoPago = "Tarjeta" }));
+        Ok(await Caja(ctx).Cobrar(new CrearCobroDto { Lineas = { new LineaCobroDto { DetalleId = Detalle(ctx, 1), Cantidad = 1 } }, MetodoPago = "QR" }));
         Ok(await Caja(ctx).Cobrar(new CrearCobroDto
         {
             PedidoIds = { 1 },

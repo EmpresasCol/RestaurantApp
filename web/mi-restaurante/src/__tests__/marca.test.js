@@ -8,7 +8,7 @@ describe('marca del restaurante', () => {
   afterEach(() => aplicarMarca(CONFIG_FABRICA));
 
   test('el caramelo de fábrica conserva su escala afinada a mano', () => {
-    const e = escala(COLOR_MARCA);
+    const e = escala('#C8955E');
     expect(e[500]).toBe('#C8955E');
     expect(e[100]).toBe('#F5E9DA');
     expect(e[950]).toBe('#2A1D15');

@@ -21,9 +21,9 @@ enum MetodoPago {
   }
 }
 
-/// Propina voluntaria sugerida (por defecto 10 %; el administrador la fija en Configuración),
+/// Propina voluntaria sugerida (por defecto 5 %; el administrador la fija en Configuración),
 /// redondeada a centenas como en la web.
-double propinaSugerida(double consumo, [double tasa = 0.1]) => ((consumo * tasa) / 100).roundToDouble() * 100;
+double propinaSugerida(double consumo, [double tasa = 0.05]) => ((consumo * tasa) / 100).roundToDouble() * 100;
 
 /// Un total en n partes iguales redondeadas a centenas; la última cuadra la suma exacta.
 List<double> partesIguales(double total, int n) {

@@ -1,30 +1,22 @@
-// Inventario organizado por lo que hace el encargado en el día: revisar, recibir, pedir,
-// controlar vencimientos y contar. El catálogo (recetas, categorías, almacenes, proveedores)
-// queda en Configuración. Tocar un insumo en cualquier pantalla abre su ficha.
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+// Inventario del restaurante: insumos, movimientos, vencimientos y conteo.
+// Las compras y los proveedores no forman parte de esta operación.
+import React, { useCallback, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  CalendarClock, ClipboardCheck, History, Home, Package, PackagePlus, Settings, ShoppingCart,
+  CalendarClock, ClipboardCheck, History, Package, Settings,
 } from 'lucide-react';
-import { getProveedores } from './services/inventarioApi';
 import { useCambios } from './services/realtime';
 import ConteoFisico from './components/inventario/ConteoFisico';
 import FichaInsumo from './components/inventario/FichaInsumo';
 import CatalogoInsumos from './components/inventario/CatalogoInsumos';
-import { Almacenes, Categorias, Proveedores } from './components/inventario/ConfigCatalogos';
+import { Almacenes, Categorias } from './components/inventario/ConfigCatalogos';
 import RecetasConfig from './components/inventario/RecetasConfig';
-import HoyInventario from './components/inventario/HoyInventario';
 import ListaInsumos from './components/inventario/ListaInsumos';
 import Movimientos from './components/inventario/Movimientos';
-import PedidosProveedor from './components/inventario/PedidosProveedor';
-import RecibirMercancia from './components/inventario/RecibirMercancia';
 import Vencimientos from './components/inventario/Vencimientos';
 import { ease } from './components/inventario/ui';
 
 const TAREAS = [
-  { id: 'hoy', label: 'Hoy', icon: Home },
-  { id: 'recibir', label: 'Recibir', icon: PackagePlus },
-  { id: 'pedidos', label: 'Pedidos', icon: ShoppingCart },
   { id: 'vencimientos', label: 'Vencimientos', icon: CalendarClock },
   { id: 'conteo', label: 'Conteo', icon: ClipboardCheck },
   { id: 'insumos', label: 'Insumos', icon: Package },
@@ -33,14 +25,11 @@ const TAREAS = [
 ];
 
 const TITULOS = {
-  hoy: ['Inventario de hoy', 'Lo que hay que atender: agotados, por pedir y por vencer.'],
-  recibir: ['Recibir mercancía', 'Registra lo que llegó del proveedor, con su precio y vencimiento.'],
-  pedidos: ['Pedidos a proveedores', 'Qué pedir, órdenes enviadas y lo que falta por llegar.'],
   vencimientos: ['Vencimientos', 'Usa primero lo que vence antes y saca del stock lo vencido.'],
   conteo: ['Conteo físico', 'Cuenta lo que hay y el sistema ajusta las diferencias.'],
   insumos: ['Insumos', 'Todo lo que se compra y se gasta en las recetas.'],
   movimientos: ['Movimientos', 'Historial de entradas, salidas, mermas y ajustes.'],
-  configuracion: ['Configuración', 'Catálogo de insumos, recetas, categorías, almacenes y proveedores.'],
+  configuracion: ['Configuración', 'Catálogo de insumos, recetas, categorías y almacenes.'],
 };
 
 const CONFIGURACION = [
@@ -48,18 +37,13 @@ const CONFIGURACION = [
   { id: 'recetas', label: 'Recetas', componente: RecetasConfig },
   { id: 'categorias', label: 'Categorías', componente: Categorias },
   { id: 'almacenes', label: 'Almacenes', componente: Almacenes },
-  { id: 'proveedores', label: 'Proveedores', componente: Proveedores },
 ];
 
 function Inventario() {
-  const [tarea, setTarea] = useState('hoy');
+  const [tarea, setTarea] = useState('insumos');
   const [filtroInsumos, setFiltroInsumos] = useState('todos');
   const [seccionConfig, setSeccionConfig] = useState('catalogo');
   const [fichaId, setFichaId] = useState(null);
-  const [ordenARecibir, setOrdenARecibir] = useState(null);
-  const [productoARecibir, setProductoARecibir] = useState(null);
-  const [productoAPedir, setProductoAPedir] = useState(null);
-  const [proveedores, setProveedores] = useState([]);
   // Sube cada vez que algo cambia el stock para que las demás vistas recarguen.
   const [version, setVersion] = useState(0);
   const ultimoCambioPropio = useRef(0);
@@ -73,33 +57,11 @@ function Inventario() {
     if (Date.now() - ultimoCambioPropio.current > 2000) setVersion((v) => v + 1);
   });
 
-  useEffect(() => {
-    getProveedores().then((p) => setProveedores(p.filter((x) => x.activo !== false))).catch(() => {});
-  }, []);
-
   const ir = (id, filtro) => {
+    if (['pedidos', 'recibir', 'hoy'].includes(id)) return;
     if (id === 'insumos') setFiltroInsumos(filtro ?? 'todos');
     setTarea(id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const recibir = (productoId) => {
-    setFichaId(null);
-    setOrdenARecibir(null);
-    setProductoARecibir(productoId ?? null);
-    ir('recibir');
-  };
-
-  const pedir = (productoId) => {
-    setFichaId(null);
-    setProductoAPedir(productoId ?? null);
-    ir('pedidos');
-  };
-
-  const recibirOrden = (ordenId) => {
-    setProductoARecibir(null);
-    setOrdenARecibir(ordenId);
-    ir('recibir');
   };
 
   const [titulo, detalle] = TITULOS[tarea];
@@ -134,25 +96,6 @@ function Inventario() {
           <p className="mt-1 text-[15px] text-gray-500">{detalle}</p>
         </header>
 
-        {tarea === 'hoy' && <HoyInventario onIr={ir} onAbrirInsumo={setFichaId} version={version} />}
-        {tarea === 'recibir' && (
-          <RecibirMercancia
-            ordenId={ordenARecibir}
-            productoInicial={productoARecibir}
-            onSalirDeOrden={() => setOrdenARecibir(null)}
-            onAbrirInsumo={setFichaId}
-            onListo={() => { setProductoARecibir(null); cambio(); }}
-          />
-        )}
-        {tarea === 'pedidos' && (
-          <PedidosProveedor
-            onRecibirOrden={recibirOrden}
-            onAbrirInsumo={setFichaId}
-            productoFoco={productoAPedir}
-            onFocoUsado={() => setProductoAPedir(null)}
-            version={version}
-          />
-        )}
         {tarea === 'vencimientos' && <Vencimientos onAbrirInsumo={setFichaId} onCambio={cambio} version={version} />}
         {tarea === 'conteo' && <ConteoFisico onAbrirInsumo={setFichaId} onCambio={cambio} />}
         {tarea === 'insumos' && <ListaInsumos onAbrirInsumo={setFichaId} onCambio={cambio} filtroInicial={filtroInsumos} version={version} />}
@@ -181,10 +124,7 @@ function Inventario() {
       <FichaInsumo
         productoId={fichaId}
         onCerrar={() => setFichaId(null)}
-        onRecibir={recibir}
-        onPedir={pedir}
         onCambio={cambio}
-        proveedores={proveedores}
       />
     </div>
   );

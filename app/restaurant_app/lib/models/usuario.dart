@@ -7,21 +7,25 @@ class Usuario {
     required this.nombre,
     required this.nombreUsuario,
     required this.rol,
+    this.roles = const [],
   });
 
   final int id;
   final String nombre;
   final String nombreUsuario;
   final RolUsuario rol;
+  final List<RolUsuario> roles;
+  bool tieneRol(RolUsuario cargo) => roles.isEmpty ? rol == cargo : roles.contains(cargo);
 
   factory Usuario.fromJson(Map<String, dynamic> json) => Usuario(
         id: json['id'],
         nombre: json['nombre'] ?? '',
         nombreUsuario: json['nombreUsuario'] ?? '',
         rol: rolDe(json['rol'] ?? ''),
+        roles: (json['roles'] as List? ?? []).map((r) => rolDe(r.toString())).toList(),
       );
 
-  Map<String, dynamic> toJson() => {'id': id, 'nombre': nombre, 'nombreUsuario': nombreUsuario, 'rol': rol.name};
+  Map<String, dynamic> toJson() => {'id': id, 'nombre': nombre, 'nombreUsuario': nombreUsuario, 'rol': rol.name, 'roles': roles.map((r) => r.name).toList()};
 
   String get primerNombre => nombre.trim().split(' ').first;
 

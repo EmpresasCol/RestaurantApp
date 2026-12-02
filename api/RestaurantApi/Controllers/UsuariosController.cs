@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -57,21 +57,8 @@ namespace RestaurantApi.Controllers
             if (!usuario.Activo)
                 return Unauthorized(new { message = MensajeDesactivado });
 
-            if (usuario.Rol == RolUsuario.Mesero)
-            {
-                return Unauthorized(new
-                {
-                    message = "Los meseros deben usar la aplicación móvil. Por favor, descarga la app en tu dispositivo móvil."
-                });
-            }
-
-            // Solo roles de la web: Administrador, Caja, Cocina
-            if (usuario.Rol != RolUsuario.Administrador &&
-                usuario.Rol != RolUsuario.Caja &&
-                usuario.Rol != RolUsuario.Cocina)
-            {
-                return Unauthorized(new { message = "No tienes permisos para acceder al sistema web" });
-            }
+            if (!usuario.Roles.Any(r => r is RolUsuario.Administrador or RolUsuario.Caja or RolUsuario.Cocina))
+                return Unauthorized(new { message = "Los meseros deben usar la aplicación móvil. Tu usuario no tiene un cargo web." });
 
             IngresoCorrecto(usuario, "web");
             return Ok(CrearRespuestaLogin(usuario));
@@ -90,7 +77,7 @@ namespace RestaurantApi.Controllers
             if (!usuario.Activo)
                 return Unauthorized(new { message = MensajeDesactivado });
 
-            if (usuario.Rol != RolUsuario.Mesero)
+            if (!usuario.TieneRol(RolUsuario.Mesero))
             {
                 return Unauthorized(new
                 {
@@ -163,7 +150,7 @@ namespace RestaurantApi.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<ActionResult<IEnumerable<UsuarioDto>>> GetUsuarios()
         {
-            var usuarios = await _context.Usuarios.ToListAsync();
+            var usuarios = await _context.Usuarios.Where(u => u.NombreUsuario != "cliente_qr").ToListAsync();
             return usuarios.Select(ADto).ToList();
         }
 
@@ -190,6 +177,8 @@ namespace RestaurantApi.Controllers
             if (await _context.Usuarios.AnyAsync(u => u.NombreUsuario == usuario.NombreUsuario))
                 return Conflict(new { message = "El nombre de usuario ya existe" });
 
+            if (ErrorRoles(usuario.Roles) is string errorRoles) return BadRequest(new { message = errorRoles });
+            usuario.NormalizarRoles();
             usuario.Id = 0;
             usuario.Activo = true;
             usuario.ClaveHash = ClaveHasher.Hash(usuario.ClaveHash);
@@ -218,6 +207,12 @@ namespace RestaurantApi.Controllers
             if (await _context.Usuarios.AnyAsync(u => u.Id != id && u.NombreUsuario == dto.NombreUsuario))
                 return Conflict(new { message = "El nombre de usuario ya existe" });
 
+            var nuevosRoles = dto.Roles ?? new[] { dto.Rol };
+            if (ErrorRoles(nuevosRoles) is string errorRoles) return BadRequest(new { message = errorRoles });
+            var candidato = new Usuario { Rol = dto.Rol, Roles = nuevosRoles };
+            candidato.NormalizarRoles();
+            dto.Rol = candidato.Rol;
+
             // Sin estas dos reglas el administrador podría dejar el sistema sin nadie que lo gestione.
             if (usuario.Rol == RolUsuario.Administrador && dto.Rol != RolUsuario.Administrador)
             {
@@ -231,6 +226,7 @@ namespace RestaurantApi.Controllers
             usuario.Nombre = dto.Nombre;
             usuario.NombreUsuario = dto.NombreUsuario;
             usuario.Rol = dto.Rol;
+            usuario.Roles = candidato.Roles;
             var cambiaClave = !string.IsNullOrWhiteSpace(dto.ClaveHash);
             if (cambiaClave)
                 usuario.ClaveHash = ClaveHasher.Hash(dto.ClaveHash!);
@@ -305,6 +301,10 @@ namespace RestaurantApi.Controllers
             return null;
         }
 
+        private static string? ErrorRoles(RolUsuario[] roles)
+            => roles.Length == 0 || roles.Any(r => !Enum.IsDefined(r) || r == RolUsuario.Domiciliario)
+                ? "Selecciona al menos un cargo: Administrador, Mesero, Cocina o Caja" : null;
+
         private static string? ValidarClave(string clave)
             => clave.Length < LargoMinimoClave ? $"La clave debe tener al menos {LargoMinimoClave} caracteres" : null;
 
@@ -358,6 +358,7 @@ namespace RestaurantApi.Controllers
             Nombre = usuario.Nombre,
             NombreUsuario = usuario.NombreUsuario,
             Rol = usuario.Rol.ToString(),
+            Roles = usuario.Roles.Select(r => r.ToString()).ToArray(),
             Token = _jwt.Crear(usuario)
         };
 
@@ -367,6 +368,7 @@ namespace RestaurantApi.Controllers
             Nombre = u.Nombre,
             NombreUsuario = u.NombreUsuario,
             Rol = u.Rol.ToString(),
+            Roles = u.Roles.Select(r => r.ToString()).ToArray(),
             Activo = u.Activo
         };
     }

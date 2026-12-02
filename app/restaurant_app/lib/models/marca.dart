@@ -7,17 +7,17 @@ import 'package:flutter/painting.dart';
 /// nombre, logo, colores y la propina que sugiere el mesero. Sin nada guardado es la de Qpro.
 class Marca {
   const Marca({
-    this.nombre = 'Qpro',
+    this.nombre = 'Mrchicha & Frecinea',
     this.eslogan,
     this.logo,
     this.colorMarca = colorMarcaFabrica,
     this.colorAccion = colorAccionFabrica,
-    this.propinaSugerida = 10,
+    this.propinaSugerida = 5,
     this.json = const {},
   });
 
-  static const colorMarcaFabrica = Color(0xFFC8955E);
-  static const colorAccionFabrica = Color(0xFF2A1D15);
+  static const colorMarcaFabrica = Color(0xFFE5A000);
+  static const colorAccionFabrica = Color(0xFF78002C);
 
   final String nombre;
   final String? eslogan;
@@ -61,13 +61,13 @@ class Marca {
     final nombre = '${j['nombre'] ?? ''}'.trim();
     final eslogan = '${j['eslogan'] ?? ''}'.trim();
     return Marca(
-      nombre: nombre.isEmpty ? 'Qpro' : nombre,
+      nombre: nombre.isEmpty ? 'Mrchicha & Frecinea' : nombre,
       eslogan: eslogan.isEmpty ? null : eslogan,
       logo: _bytesLogo(j['logo']),
       colorMarca: colorDe(j['colorMarca']) ?? colorMarcaFabrica,
       // El color de acciones lleva texto blanco encima: si no se leería, se queda el de fábrica.
       colorAccion: accion != null && contraste(accion, const Color(0xFFFFFFFF)) >= 4.5 ? accion : colorAccionFabrica,
-      propinaSugerida: ((j['propinaSugerida'] as num?)?.round() ?? 10).clamp(0, 30),
+      propinaSugerida: ((j['propinaSugerida'] as num?)?.round() ?? 5).clamp(0, 30),
       json: j,
     );
   }

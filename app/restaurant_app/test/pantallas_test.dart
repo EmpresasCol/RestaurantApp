@@ -191,7 +191,7 @@ void main() {
     salon.dispose();
   });
 
-  testWidgets('pago dividido: efectivo y tarjeta con propina; no deja avisar más de lo que se debe', (tester) async {
+  testWidgets('pago dividido: dos pagos en efectivo con propina; no deja avisar más de lo que se debe', (tester) async {
     final servidor = _salon(solicitudes: [solicitudJson()])..responder('POST cuentas/solicitudes', solicitudJson(metodo: 'Efectivo'));
     final salon = await _cargado(servidor);
     // Pantalla alta: toda la hoja cabe sin desplazarse.
@@ -200,14 +200,15 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(Scaffold(body: PagoSheet(cuenta: salon.cuenta(3)!)), salon: salon));
 
-    // Cuenta de 56.500 + propina sugerida del 10 % (5.700) = 62.200.
-    await tester.tap(find.textContaining('10 %'));
+    // Cuenta de 56.500 + propina sugerida del 5 % (2.800) = 59.300.
+    await tester.tap(find.textContaining('5 %'));
     await tester.pump();
     await tester.enterText(find.widgetWithText(TextField, 'Valor pagado'), '40000');
     await tester.tap(find.text('Agregar otro pago'));
     await tester.pump();
     expect(find.text('Cubre toda la cuenta'), findsOneWidget);
-    await tester.tap(find.text('Tarjeta').last);
+    expect(find.text('Tarjeta'), findsNothing);
+    await tester.tap(find.text('Efectivo').last);
     await tester.pump();
 
     await tester.enterText(find.widgetWithText(TextField, 'Valor del pago 2'), '30000');
@@ -216,16 +217,16 @@ void main() {
     expect(tester.widget<FilledButton>(avisar).onPressed, isNull);
     expect(find.textContaining('Los pagos se pasan'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Valor del pago 2'), '22200');
+    await tester.enterText(find.widgetWithText(TextField, 'Valor del pago 2'), '19300');
     await tester.pump();
     await tester.tap(avisar);
     await tester.pumpAndSettle();
     expect(servidor.cuerpo('POST cuentas/solicitudes'), {
       'mesaId': 3,
-      'propina': 5700,
+      'propina': 2800,
       'pagos': [
         {'metodoPago': 'Efectivo', 'monto': 40000},
-        {'metodoPago': 'Tarjeta', 'monto': 22200},
+        {'metodoPago': 'Efectivo', 'monto': 19300},
       ],
     });
     salon.dispose();

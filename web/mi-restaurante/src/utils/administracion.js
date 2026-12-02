@@ -6,7 +6,7 @@ export const coincide = (texto, busqueda) => normalizar(texto).includes(normaliz
 
 // ==================== PLATILLOS ====================
 
-export const CATEGORIAS_BASE = ['Entradas', 'Platos Principales', 'Ensaladas', 'Sopas', 'Postres', 'Bebidas'];
+export const CATEGORIAS_BASE = ['Mr. Chicha', 'Tamaños', 'Fresas', 'Las especiales', 'La Frecinea', 'La de compartir', 'Frappe', 'Pinchos de fresa', 'Obleas', 'Galletas', 'Chocolates', 'Salsas', 'Snacks'];
 
 /** Categorías en uso más las de base, sin repetir (ignora mayúsculas y tildes) y en orden alfabético. */
 export const categoriasDisponibles = (platillos = []) => {
@@ -49,10 +49,9 @@ export const estadoPlatillo = (platillo) => {
 // Lo que hace cada rol y por dónde entra (la API bloquea al Mesero en la web y solo deja Mesero en la app).
 export const ROLES = [
   { id: 'Administrador', descripcion: 'Gestiona la carta, el inventario, los usuarios y los reportes.', acceso: 'Web' },
-  { id: 'Caja', descripcion: 'Cobra pedidos y domicilios, y emite facturas.', acceso: 'Web' },
+  { id: 'Caja', descripcion: 'Cobra pedidos de mesa y emite facturas.', acceso: 'Web' },
   { id: 'Cocina', descripcion: 'Ve las comandas y las marca como listas.', acceso: 'Web' },
   { id: 'Mesero', descripcion: 'Toma pedidos en las mesas.', acceso: 'App móvil' },
-  { id: 'Domiciliario', descripcion: 'Recibe y entrega los domicilios.', acceso: 'App móvil' },
 ];
 
 export const iniciales = (nombre) =>
@@ -64,7 +63,8 @@ export const validarUsuario = (form, { edicion = false } = {}) => {
   if (!String(form.nombre ?? '').trim()) return 'Escribe el nombre de la persona';
   if (usuario.length < 3) return 'El usuario debe tener al menos 3 caracteres';
   if (/\s/.test(usuario)) return 'El usuario no puede tener espacios';
-  if (!ROLES.some((r) => r.id === form.rol)) return 'Elige un rol';
+  const roles = form.roles ?? [form.rol];
+  if (!roles.length || roles.some((rol) => !ROLES.some((r) => r.id === rol))) return 'Elige al menos un cargo';
   if (!edicion || form.clave) {
     if (String(form.clave ?? '').length < 8) return 'La clave debe tener al menos 8 caracteres';
     if (form.clave !== form.confirmarClave) return 'Las claves no coinciden';

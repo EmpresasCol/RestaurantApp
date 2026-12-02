@@ -1,7 +1,7 @@
 // Crear o editar un insumo. El código de barras se puede escanear (cámara o lector de mano).
 import React, { useEffect, useState } from 'react';
 import {
-  createProducto, deleteProducto, getCategorias, getProducto, getProveedores, mensajeError, updateProducto,
+  createProducto, deleteProducto, getCategorias, getProducto, mensajeError, updateProducto,
 } from '../../services/inventarioApi';
 import EscanerCodigo from './EscanerCodigo';
 import { Boton, BotonConfirmar, Campo, Panel, Selector } from './ui';
@@ -18,14 +18,14 @@ export default function FormularioInsumo({ abierto, productoId = null, codigoIni
   const [v, setV] = useState(VACIO);
   const [original, setOriginal] = useState(null);
   const [categorias, setCategorias] = useState([]);
-  const [proveedores, setProveedores] = useState([]);
+  const [, setProveedores] = useState([]);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!abierto) return;
     setError(null);
-    Promise.all([getCategorias(), getProveedores()])
+    Promise.all([getCategorias(), Promise.resolve([])])
       .then(([c, p]) => {
         setCategorias(c.filter((x) => x.activo !== false));
         setProveedores(p.filter((x) => x.activo !== false));
@@ -112,10 +112,7 @@ export default function FormularioInsumo({ abierto, productoId = null, codigoIni
             {!UNIDADES.includes(v.unidadMedida) && <option value={v.unidadMedida}>{v.unidadMedida}</option>}
             {UNIDADES.map((u) => <option key={u} value={u}>{u}</option>)}
           </Selector>
-          <Selector label="Proveedor habitual" value={v.proveedorId} onChange={set('proveedorId')} className="col-span-2">
-            <option value="">Sin proveedor</option>
-            {proveedores.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-          </Selector>
+
         </section>
 
         <section>

@@ -143,7 +143,7 @@ export default function FichaInsumo({ productoId, onCerrar, onRecibir, onPedir, 
           {!i.activo && <Chip tono="neutro">Inactivo</Chip>}
         </span>
       )}
-      pie={i && (
+      pie={i && (onPedir || onRecibir) && (
         <div className="flex gap-2">
           <Boton variante="secundario" tamano="lg" className="flex-1" onClick={() => onPedir?.(i.id)}>
             <ShoppingCart size={18} aria-hidden="true" /> Pedir

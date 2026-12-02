@@ -5,9 +5,9 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import * as api from '../services/api';
 import { useCambios } from '../services/realtime';
 import { CONFIG_FABRICA, aplicarMarca, normalizar } from '../utils/marca';
-import logoQpro from '../components/logo.jpg';
+const logoQpro = `${process.env.PUBLIC_URL || ''}/marca/logo-original.png`;
 
-const CLAVE = 'qpro-marca';
+const CLAVE = 'mrchicha-frecinea-marca';
 
 const leerCache = () => {
   try {

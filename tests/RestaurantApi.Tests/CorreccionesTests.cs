@@ -47,12 +47,12 @@ public class CorreccionesTests
 
         var r = await c.PutUsuario(TestDb.DomiciliarioId, new ActualizarUsuarioDto
         {
-            Id = TestDb.DomiciliarioId, Nombre = "Domi", NombreUsuario = "domi", Rol = RolUsuario.Domiciliario
+            Id = TestDb.DomiciliarioId, Nombre = "Domi", NombreUsuario = "domi", Rol = RolUsuario.Cocina
         });
 
         Assert.IsType<NoContentResult>(r);
         var u = ctx.Usuarios.AsNoTracking().Single(x => x.Id == TestDb.DomiciliarioId);
-        Assert.Equal(RolUsuario.Domiciliario, u.Rol);
+        Assert.Equal(RolUsuario.Cocina, u.Rol);
         Assert.Equal("123", u.ClaveHash);
     }
 

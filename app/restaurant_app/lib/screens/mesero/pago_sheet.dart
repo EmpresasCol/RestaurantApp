@@ -321,7 +321,7 @@ class _FilaPago extends StatelessWidget {
             const Spacer(),
             IconButton(tooltip: 'Quitar el pago $numero', onPressed: onQuitar, icon: const Icon(Icons.delete_outline_rounded)),
           ]),
-        for (final m in MetodoPago.values) ...[
+        for (final m in [MetodoPago.efectivo, MetodoPago.qr]) ...[
           _OpcionMetodo(metodo: m, activa: pago.metodo == m, onTap: () => onMetodo(m)),
           const SizedBox(height: 6),
         ],

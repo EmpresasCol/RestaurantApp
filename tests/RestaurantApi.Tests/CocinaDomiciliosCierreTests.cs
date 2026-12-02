@@ -258,17 +258,17 @@ public class CocinaDomiciliosCierreTests
         {
             PedidoIds = { 1 },
             Propina = 5000m,
-            Pagos = { new PagoCobroDto { MetodoPago = "Efectivo", Monto = 35000m }, new PagoCobroDto { MetodoPago = "Tarjeta", Monto = 20000m } }
+            Pagos = { new PagoCobroDto { MetodoPago = "Efectivo", Monto = 35000m }, new PagoCobroDto { MetodoPago = "QR", Monto = 20000m } }
         });
         var hoy = HoraLocal.AhoraColombia().Date;
 
         var abierto = (await Reportes(ctx).Abrir(new AperturaCajaDto { Fecha = hoy, Base = 100000m })).Value!;
         Assert.True(abierto.BaseRegistrada);
         Assert.Equal(135000m, abierto.EfectivoEsperado); // 100.000 de base + 35.000 en efectivo
-        Assert.Equal(20000m, abierto.Tarjeta);
+        Assert.Equal(20000m, abierto.Transferencias);
 
         // Se pagaron 3.000 de propinas desde el cajón y se contaron 131.000: faltan 1.000.
-        var cerrado = (await Reportes(ctx).Cerrar(new CerrarCajaDto { Fecha = hoy, EfectivoContado = 131000m, PropinasPagadas = 3000m, TarjetaDatafono = 20000m })).Value!;
+        var cerrado = (await Reportes(ctx).Cerrar(new CerrarCajaDto { Fecha = hoy, EfectivoContado = 131000m, PropinasPagadas = 3000m, TransferenciasBanco = 20000m })).Value!;
         Assert.True(cerrado.Cerrada);
         Assert.Equal(132000m, cerrado.EfectivoEsperado);
         Assert.Equal(-1000m, cerrado.Diferencia);
