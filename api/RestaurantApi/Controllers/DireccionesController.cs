@@ -9,7 +9,7 @@ namespace RestaurantApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Administrador,Caja")]
+    [Authorize(Roles = "Administrador,Caja,Mesero")]
     public class DireccionesController : ControllerBase
     {
         private readonly RestauranteContext _context;
@@ -102,6 +102,7 @@ namespace RestaurantApi.Controllers
 
         // PUT: api/direcciones/{id}
         [HttpPut("{id}")]
+        [Authorize(Roles = "Administrador,Caja")]
         public async Task<IActionResult> UpdateDireccion(int id, [FromBody] DireccionDto dto)
         {
             var direccion = await _context.Direcciones.FindAsync(id);
@@ -122,6 +123,7 @@ namespace RestaurantApi.Controllers
 
         // DELETE: api/direcciones/{id}
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrador,Caja")]
         public async Task<IActionResult> DeleteDireccion(int id)
         {
             var direccion = await _context.Direcciones.FindAsync(id);

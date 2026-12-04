@@ -111,12 +111,11 @@ namespace RestaurantApi.Controllers
             if (mesa == null)
                 return NotFound(new { message = QrInvalido });
 
-            var ocupacion = string.IsNullOrWhiteSpace(llave)
-                ? null
-                : await _context.Ocupaciones.AsNoTracking().FirstOrDefaultAsync(o => o.Token == llave && o.MesaId == mesa.Id);
-            // El QR de la mesa basta: sin llave (otro teléfono, navegador que no la guardó, pedido que
-            // tomó el mesero) se sigue la visita abierta. El comensal no memoriza ni escribe códigos.
-            ocupacion ??= await _context.Ocupaciones.AsNoTracking().FirstOrDefaultAsync(o => o.MesaId == mesa.Id && o.Abierta == true);
+            var ocupacion = string.IsNullOrWhiteSpace(llave) ? null :
+                await _context.Ocupaciones.AsNoTracking().FirstOrDefaultAsync(o => o.Token == llave &&
+                    (o.MesaId == mesa.Id || _context.TrasladosMesa.Any(t => t.OcupacionId == o.Id && t.MesaOrigenId == mesa.Id)));
+            if (ocupacion == null)
+                ocupacion = await Ocupaciones.AbiertaAsync(_context, mesa.Id);
             if (ocupacion == null)
                 return NotFound(new { message = "Tu mesa todavía no tiene pedidos." });
 
@@ -149,19 +148,24 @@ namespace RestaurantApi.Controllers
                 .ToListAsync();
 
             var solicitud = await _context.SolicitudesCuenta.AsNoTracking()
-                .Where(s => s.MesaId == mesa.Id && s.Estado == SolicitudCuenta.Pendiente)
+                .Where(s => s.MesaId == ocupacion.MesaId && s.Estado == SolicitudCuenta.Pendiente)
                 .Select(s => new { PorConfirmar = s.Pagos.Any(p => p.FacturaId == null) })
                 .FirstOrDefaultAsync();
             var llamada = await _context.LlamadasMesero.AsNoTracking()
-                .Where(l => l.MesaId == mesa.Id && l.Activa == true).Select(l => l.Estado).FirstOrDefaultAsync();
+                .Where(l => l.MesaId == ocupacion.MesaId && l.Activa == true).Select(l => l.Estado).FirstOrDefaultAsync();
 
             var vigentes = pedidos.Where(p => p.Estado != EstadoPedido.Cancelado).ToList();
             var total = vigentes.Sum(p => p.Detalles.Where(d => d.Estado != EstadoDetalle.Cancelado).Sum(d => Cuentas.Precio(d) * d.Cantidad));
             var pendiente = vigentes.Where(p => Cuentas.Abierto(p.Estado)).Sum(Cuentas.ConsumoPorCobrar);
 
+            var trasladada = ocupacion.MesaId != mesa.Id;
+            var numeroActual = trasladada
+                ? await _context.Mesas.Where(m => m.Id == ocupacion.MesaId).Select(m => m.Numero).SingleAsync()
+                : mesa.Numero;
             return new SeguimientoDto
             {
-                MesaNumero = mesa.Numero,
+                MesaNumero = numeroActual,
+                MesaTrasladada = trasladada,
                 Llave = ocupacion.Token,
                 Pin = ocupacion.Pin,
                 Inicio = ocupacion.Inicio,

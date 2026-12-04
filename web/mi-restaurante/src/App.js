@@ -19,11 +19,14 @@ import GestionPlatillos from './GestionPlatillos';
 import GestionUsuarios from './GestionUsuarios';
 import CocinaView from './CocinaView';
 import Inventario from './Inventario';
+import OperacionPedidos from './components/OperacionPedidos';
 import Configuracion from './Configuracion';
 
 // Secciones del personal por rol: id de vista, etiqueta e ícono.
+const pedidosSeccion = { id: 'pedidos-web', label: 'Pedidos', icon: Utensils };
 const SECCIONES = {
   administrador: [
+    pedidosSeccion,
     { id: 'menu', label: 'Carta', icon: LayoutGrid },
     { id: 'cocina', label: 'Cocina', icon: ChefHat, contador: true },
     { id: 'facturacion', label: 'Caja', icon: Receipt },
@@ -35,7 +38,9 @@ const SECCIONES = {
     { id: 'configuracion', label: 'Configuración', icon: Settings }
   ],
   cocina: [{ id: 'cocina', label: 'Cocina', icon: ChefHat, contador: true }],
+  mesero: [pedidosSeccion],
   caja: [
+    pedidosSeccion,
     { id: 'facturacion', label: 'Caja', icon: Receipt },
   ]
 };
@@ -114,6 +119,7 @@ function AppContent() {
   const marca = useMarca();
   const [entradaLista, setEntradaLista] = useState(false);
   const [vistaActual, setVistaActual] = useState('menu');
+  const [trasladoDesdeCaja, setTrasladoDesdeCaja] = useState(null);
   const [pedidos, setPedidos] = useState([]);
   const [platillos, setPlatillos] = useState([]);
   const [errorCarta, setErrorCarta] = useState(false);
@@ -231,8 +237,15 @@ function AppContent() {
             />
           </ProtectedRoute>
         );
+      case 'pedidos-web':
+        return <ProtectedRoute permisos={['administrador', 'mesero', 'caja']}>
+          <OperacionPedidos platillos={platillos} roles={usuario?.roles ?? [usuario?.rol?.toLowerCase()]} recargarCarta={cargarPlatillos}
+            trasladoInicial={trasladoDesdeCaja} alAbrirTraslado={() => setTrasladoDesdeCaja(null)} />
+        </ProtectedRoute>;
       case 'facturacion':
-        return <ProtectedRoute permisos={['administrador', 'caja']}><Facturacion esAdmin={usuario?.rol?.toLowerCase() === 'administrador'} /></ProtectedRoute>;
+        return <ProtectedRoute permisos={['administrador', 'caja']}><Facturacion esAdmin={usuario?.rol?.toLowerCase() === 'administrador'}
+          onTrasladar={(usuario?.roles ?? [usuario?.rol?.toLowerCase()]).some((r) => r === 'administrador' || r === 'mesero')
+            ? (id) => { setTrasladoDesdeCaja(id); setVistaActual('pedidos-web'); } : undefined} /></ProtectedRoute>;
       case 'qr':
         return <ProtectedRoute permisos={['administrador']}><GeneradorQR /></ProtectedRoute>;
       case 'reportes':

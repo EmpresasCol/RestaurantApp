@@ -49,6 +49,10 @@ CREATE TABLE Platillos (
 
 CREATE TABLE Pedidos (
     Id INT AUTO_INCREMENT PRIMARY KEY,
+    MesaOrigenEnvioId INT NULL,
+    OrigenPedido VARCHAR(12) NULL,
+    FechaEntrega DATETIME NULL,
+    CostoInsumos DECIMAL(12,2) NULL,
     MesaId INT NOT NULL,
     UsuarioId INT NOT NULL,
     Estado ENUM('EnProceso','Listo','Entregado','Pagado','Cancelado') DEFAULT 'EnProceso',
@@ -60,7 +64,8 @@ CREATE TABLE Pedidos (
     FOREIGN KEY (UsuarioId) REFERENCES Usuarios(Id) ON DELETE RESTRICT,
     INDEX idx_estado (Estado),
     INDEX idx_pedidos_ocupacion (OcupacionId),
-    UNIQUE INDEX idx_pedido_envio_qr (MesaId, ClaveEnvioQr)
+    UNIQUE INDEX idx_pedido_envio_qr (MesaId, ClaveEnvioQr),
+    INDEX idx_pedido_envio_origen (MesaOrigenEnvioId, ClaveEnvioQr)
 ) ENGINE=InnoDB;
 
 CREATE TABLE PedidoDetalles (
@@ -93,6 +98,7 @@ CREATE TABLE Pagos (
 
 CREATE TABLE Facturas (
     Id INT AUTO_INCREMENT PRIMARY KEY,
+    MesaNumeroEmision INT NULL,
     PagoId INT NULL,
     DomicilioId INT NULL,
     NumeroFactura VARCHAR(50) UNIQUE NOT NULL,
@@ -547,10 +553,47 @@ CREATE TABLE Direcciones (
     FOREIGN KEY (ClienteId) REFERENCES Clientes(Id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS TrasladosMesa (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    Clave VARCHAR(36) NOT NULL,
+    OcupacionId INT NOT NULL,
+    MesaOrigenId INT NOT NULL,
+    MesaDestinoId INT NOT NULL,
+    UsuarioId INT NOT NULL,
+    Fecha DATETIME NOT NULL,
+    UNIQUE INDEX idx_traslado_clave (UsuarioId, Clave),
+    INDEX idx_traslado_visita (OcupacionId, MesaOrigenId)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS CanalesDomicilio (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    Nombre VARCHAR(80) NOT NULL,
+    Externo BOOLEAN NOT NULL DEFAULT FALSE,
+    Activo BOOLEAN NOT NULL DEFAULT TRUE,
+    Orden INT NOT NULL DEFAULT 0,
+    UNIQUE INDEX idx_canal_nombre (Nombre)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO CanalesDomicilio (Id, Nombre, Externo, Activo, Orden) VALUES
+    (1, 'Rappi', TRUE, TRUE, 10),
+    (2, 'Déjamelo a mí', TRUE, TRUE, 20),
+    (3, 'Domiciliario interno', FALSE, TRUE, 30),
+    (4, 'Otro', TRUE, TRUE, 40);
+
 CREATE TABLE Domicilios (
     Id INT AUTO_INCREMENT PRIMARY KEY,
-    ClienteId INT NOT NULL,
-    DireccionId INT NOT NULL,
+    CanalId INT NULL,
+    CanalNombre VARCHAR(80) NULL,
+    CanalExterno BOOLEAN NOT NULL DEFAULT FALSE,
+    ReferenciaExterna VARCHAR(100) NULL,
+    ClaveEnvio VARCHAR(36) NULL,
+    Comision DECIMAL(12,2) NULL,
+    CostoEntrega DECIMAL(12,2) NULL,
+    CostoEmpaque DECIMAL(12,2) NULL,
+    MontoLiquidado DECIMAL(12,2) NULL,
+    CostoInsumos DECIMAL(12,2) NULL,
+    ClienteId INT NULL,
+    DireccionId INT NULL,
     Estado ENUM('EnPreparacion','Listo','Recogido','EnCamino','Entregado','Cancelado') DEFAULT 'EnPreparacion',
     FechaPedido DATETIME DEFAULT CURRENT_TIMESTAMP,
     FechaEstimadaEntrega DATETIME,
@@ -569,7 +612,7 @@ CREATE TABLE Domicilios (
     FechaRecogida DATETIME NULL,
     ObservacionCliente TEXT NULL,
     FechaObservacion DATETIME NULL,
-    OrigenPedido ENUM('Admin','Publico') NOT NULL DEFAULT 'Admin',
+    OrigenPedido VARCHAR(20) NOT NULL DEFAULT 'Admin',
     InicioPreparacion DATETIME NULL,
     PagaCon DECIMAL(10,2) NULL,
     ComprobantePago MEDIUMTEXT NULL,
@@ -580,11 +623,14 @@ CREATE TABLE Domicilios (
     FOREIGN KEY (DireccionId) REFERENCES Direcciones(Id) ON DELETE RESTRICT,
     FOREIGN KEY (DomiciliarioId) REFERENCES Usuarios(Id) ON DELETE SET NULL,
     FOREIGN KEY (UsuarioCreadorId) REFERENCES Usuarios(Id) ON DELETE RESTRICT,
-    UNIQUE KEY idx_token_seguimiento (TokenSeguimiento)
+    UNIQUE KEY idx_token_seguimiento (TokenSeguimiento),
+    UNIQUE INDEX idx_domicilio_reintento (UsuarioCreadorId, ClaveEnvio),
+    UNIQUE INDEX idx_domicilio_referencia (CanalId, ReferenciaExterna)
 ) ENGINE=InnoDB;
 
 CREATE TABLE DomicilioDetalles (
     Id INT AUTO_INCREMENT PRIMARY KEY,
+    AdicionesJson TEXT NULL,
     DomicilioId INT NOT NULL,
     PlatilloId INT NOT NULL,
     Cantidad INT NOT NULL,

@@ -57,8 +57,8 @@ namespace RestaurantApi.Controllers
             if (!usuario.Activo)
                 return Unauthorized(new { message = MensajeDesactivado });
 
-            if (!usuario.Roles.Any(r => r is RolUsuario.Administrador or RolUsuario.Caja or RolUsuario.Cocina))
-                return Unauthorized(new { message = "Los meseros deben usar la aplicación móvil. Tu usuario no tiene un cargo web." });
+            if (!usuario.Roles.Any(r => r is RolUsuario.Administrador or RolUsuario.Caja or RolUsuario.Cocina or RolUsuario.Mesero))
+                return Unauthorized(new { message = "Tu usuario no tiene un cargo con acceso a la web." });
 
             IngresoCorrecto(usuario, "web");
             return Ok(CrearRespuestaLogin(usuario));

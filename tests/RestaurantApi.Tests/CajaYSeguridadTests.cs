@@ -116,11 +116,11 @@ public class SeguridadTests
     }
 
     [Fact]
-    public async Task Login_web_bloquea_meseros()
+    public async Task Login_web_permite_al_mesero_tomar_pedidos()
     {
         using var ctx = TestDb.Crear();
         var r = await new UsuariosController(ctx).Login(new LoginRequestDto { Usuario = "mesero", Clave = "123" });
-        Assert.IsType<UnauthorizedObjectResult>(r.Result);
+        Assert.IsType<OkObjectResult>(r.Result);
     }
 
     [Fact]

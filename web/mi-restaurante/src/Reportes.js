@@ -1,6 +1,7 @@
 // Reportes de ventas: lo cobrado en mesa y domicilio por día, hora, método, canal, platillo y
 // mesero. Los cálculos los hace la API (GET /reportes/ventas) en hora de Colombia, con el precio
 // con que se vendió cada plato.
+import ReporteOperacion from './components/ReporteOperacion';
 import React, { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Download } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -304,4 +305,15 @@ function Reportes() {
   );
 }
 
-export default Reportes;
+export default function ReportesConOperacion() {
+  const [vista, setVista] = useState('ventas');
+  return <>
+    <nav className="op-pagina op-nav-reportes" aria-label="Reportes disponibles">
+      <div className="op-acciones">
+        <button type="button" aria-pressed={vista === 'pedidos'} onClick={() => setVista('pedidos')}>Pedidos y margen</button>
+        <button type="button" aria-pressed={vista === 'ventas'} onClick={() => setVista('ventas')}>Resumen de ventas</button>
+      </div>
+    </nav>
+    {vista === 'pedidos' ? <ReporteOperacion /> : <Reportes />}
+  </>;
+}

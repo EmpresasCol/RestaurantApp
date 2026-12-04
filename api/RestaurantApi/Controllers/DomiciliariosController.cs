@@ -140,12 +140,12 @@ namespace RestaurantApi.Controllers
                 .Include(d => d.Direccion)
                 .Include(d => d.Detalles).ThenInclude(dd => dd.Platillo)
                 .Include(d => d.Domiciliario)
-                .Where(d =>
+                .Where(d => !d.CanalExterno && (
                     // Bolsa común: listos sin asignar
                     (d.Estado == "Listo" && d.DomiciliarioId == null)
                     // Mis entregas: asignadas por el restaurante o ya en camino
                     || ((d.Estado == "EnPreparacion" || d.Estado == "Listo" || d.Estado == "Recogido" || d.Estado == "EnCamino")
-                        && d.DomiciliarioId == domiciliarioId))
+                        && d.DomiciliarioId == domiciliarioId)))
                 .OrderBy(d => d.FechaPedido)
                 .Select(d => MapToDomiciliarioDto(d))
                 .ToListAsync();
@@ -168,7 +168,7 @@ namespace RestaurantApi.Controllers
             if (rechazo is not null) return rechazo;
 
             var domicilio = await _context.Domicilios.FindAsync(domicilioId);
-            if (domicilio is null)
+            if (domicilio is null || domicilio.CanalExterno)
                 return NotFound(new { message = "Domicilio no encontrado" });
 
             // Solo se puede recoger si está 'Listo' y libre, o ya asignado al mismo usuario.
@@ -211,7 +211,7 @@ namespace RestaurantApi.Controllers
             if (rechazo is not null) return rechazo;
 
             var domicilio = await _context.Domicilios.FindAsync(domicilioId);
-            if (domicilio is null) return NotFound();
+            if (domicilio is null || domicilio.CanalExterno) return NotFound();
 
             if (domicilio.DomiciliarioId != domiciliarioId)
                 return Forbid();
@@ -238,7 +238,7 @@ namespace RestaurantApi.Controllers
             if (rechazo is not null) return rechazo;
 
             var domicilio = await _context.Domicilios.FindAsync(domicilioId);
-            if (domicilio is null) return NotFound();
+            if (domicilio is null || domicilio.CanalExterno) return NotFound();
 
             if (domicilio.DomiciliarioId != domiciliarioId)
                 return Forbid();
@@ -359,7 +359,7 @@ namespace RestaurantApi.Controllers
                 Cantidad        = dd.Cantidad,
                 PrecioUnitario  = dd.PrecioUnitario,
                 Subtotal        = dd.Subtotal,
-                Nota            = dd.Nota ?? ""
+                Nota            = AdicionPedido.Describir(dd) ?? ""
             }).ToList()
         };
     }

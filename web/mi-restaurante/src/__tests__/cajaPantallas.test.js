@@ -62,6 +62,7 @@ describe('Caja', () => {
     fireEvent.click(within(panel).getByRole('button', { name: /Cobrar \$\s?58\.800/ }));
 
     await waitFor(() => expect(api.cobrarCuenta).toHaveBeenCalledWith({
+      mesaEsperadaId: 40,
       pedidoIds: [1, 2], propina: 2800, pagos: [{ metodoPago: 'Efectivo', monto: 58800, recibido: 70000 }], nitCliente: null, nombreCliente: null, tipoIdCliente: null, correoCliente: null,
     }));
     expect(await within(panel).findByText('Cambio a entregar')).toBeInTheDocument();

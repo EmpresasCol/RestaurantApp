@@ -1,6 +1,7 @@
 // Configuración del restaurante (solo administrador): marca, carta del comensal, facturas,
 // operación y datos fiscales. Lo guardado se ve al instante en la web, el menú QR, las tirillas
 // y la app móvil (tema "configuracion" por tiempo real).
+import CanalesDomicilio from './components/CanalesDomicilio';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -19,6 +20,7 @@ import {
 import logoQpro from './components/logo.jpg';
 
 const PESTANAS = [
+  { id: 'canales', label: 'Canales de domicilio', icon: Store, titulo: 'Domicilios', detalle: 'Configura los canales que usa el negocio.' },
   { id: 'marca', label: 'Marca', icon: Palette, titulo: 'Marca', detalle: 'El nombre, el logo y los colores con los que el restaurante aparece en la web, la carta, las facturas y la app.' },
   { id: 'carta', label: 'Carta y contacto', icon: UtensilsCrossed, titulo: 'Carta y contacto', detalle: 'Lo que ve el comensal al escanear el QR: bienvenida, horario, redes y si puede pedir desde su celular.' },
   { id: 'facturas', label: 'Facturas', icon: Receipt, titulo: 'Facturas', detalle: 'El mensaje y el logo de la tirilla que imprime la caja.' },
@@ -417,6 +419,7 @@ export default function Configuracion() {
           )}
         </header>
 
+        {pestana === 'canales' && <CanalesDomicilio />}
         {pestana === 'marca' && <PestanaMarca form={form} cambiar={cambiar} logoSrc={logoSrc} mostrar={mostrar} />}
         {pestana === 'carta' && <PestanaCarta form={form} cambiar={cambiar} />}
         {pestana === 'facturas' && <PestanaFacturas form={form} cambiar={cambiar} fiscal={fiscal} />}

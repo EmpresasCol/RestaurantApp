@@ -116,7 +116,6 @@ function TarjetaPlato({ platillo, onAbrir, onAgregar, puedePedir }) {
 export default function MenuQR({ platillos, cargando, errorCarta, mesaId, numeroMesa, aviso, onEnviarPedido, onRecargarCarta, offsetSuperior = 0 }) {
   const marca = useMarca();
   // El administrador puede pausar los pedidos por QR: la carta y "Llamar al mesero" siguen.
-  const puedePedir = !!mesaId && marca.pedidosQR;
   const [carrito, setCarrito] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [categoriaActiva, setCategoriaActiva] = useState(null);
@@ -135,7 +134,9 @@ export default function MenuQR({ platillos, cargando, errorCarta, mesaId, numero
   const [llave, setLlave] = useState(() => leerLlave(mesaId));
   useEffect(() => setLlave(leerLlave(mesaId)), [mesaId]);
   const [seguimiento, recargarSeguimiento] = useSeguimiento(mesaId, llave);
-  const llamada = useLlamada(mesaId, seguimiento.datos?.llamada);
+  const trasladada = seguimiento.datos?.mesaTrasladada === true;
+  const puedePedir = !!mesaId && marca.pedidosQR && !trasladada;
+  const llamada = useLlamada(trasladada ? null : mesaId, seguimiento.datos?.llamada);
   const [hojaMesa, setHojaMesa] = useState(false);
   const [cierre, setCierre] = useState(null);
   const avisosRenovados = useRef(null);
@@ -143,6 +144,32 @@ export default function MenuQR({ platillos, cargando, errorCarta, mesaId, numero
   const cambiarLlave = (nueva) => {
     guardarLlave(mesaId, nueva);
     setLlave(nueva);
+  };
+
+  const [borradorTrasladado, setBorradorTrasladado] = useState(null);
+  useEffect(() => {
+    if (!trasladada || !llave || !carrito.length) return;
+    try {
+      localStorage.setItem('qpro:borrador-traslado', JSON.stringify({
+        llave, destino: seguimiento.datos.mesaNumero, vence: Date.now() + 15 * 60 * 1000, carrito
+      }));
+    } catch { /* el almacenamiento puede estar deshabilitado */ }
+  }, [trasladada, llave, carrito, seguimiento.datos?.mesaNumero]);
+
+  useEffect(() => {
+    if (trasladada || !llave || !numeroMesa) return;
+    try {
+      const borrador = JSON.parse(localStorage.getItem('qpro:borrador-traslado') ?? 'null');
+      if (borrador?.vence > Date.now() && borrador.llave === llave && borrador.destino === numeroMesa)
+        setBorradorTrasladado(borrador);
+    } catch { /* el almacenamiento puede estar deshabilitado */ }
+  }, [trasladada, llave, numeroMesa]);
+
+  const recuperarBorrador = () => {
+    if (!borradorTrasladado) return;
+    setCarrito((actual) => [...actual, ...borradorTrasladado.carrito.map((i) => ({ ...i, clave: ++secuencia.current }))]);
+    setBorradorTrasladado(null);
+    try { localStorage.removeItem('qpro:borrador-traslado'); } catch { /* almacenamiento deshabilitado */ }
   };
 
   const llaveVisita = seguimiento.estado === 'activo' ? seguimiento.datos?.llave : null;
@@ -281,7 +308,9 @@ export default function MenuQR({ platillos, cargando, errorCarta, mesaId, numero
         ultimoEnvio.current = { carrito, mesaId, clave };
       }
       const clave = ultimoEnvio.current.clave;
-      const creado = clave ? await onEnviarPedido(mesaId, carrito, clave) : await onEnviarPedido(mesaId, carrito);
+      const creado = llave
+        ? await onEnviarPedido(mesaId, carrito, clave, llave)
+        : clave ? await onEnviarPedido(mesaId, carrito, clave) : await onEnviarPedido(mesaId, carrito);
       setCierre(null);
       if (creado?.seguimiento) cambiarLlave(creado.seguimiento);
       else recargarSeguimiento();
@@ -320,7 +349,7 @@ export default function MenuQR({ platillos, cargando, errorCarta, mesaId, numero
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-          {mesaId && <BotonLlamar llamada={llamada} />}
+          {mesaId && !trasladada && <BotonLlamar llamada={llamada} />}
           {mesaId && <BotonPedido seguimiento={seguimiento} onAbrir={() => setHojaMesa(true)} />}
           <button
             type="button"
@@ -392,6 +421,15 @@ export default function MenuQR({ platillos, cargando, errorCarta, mesaId, numero
       </header>
 
       <main className="mx-auto max-w-6xl">
+        {trasladada && <p role="status" className="mx-4 mt-4 rounded-2xl bg-orange-50 px-4 py-3 font-semibold">
+          Tu visita pasó a la mesa {seguimiento.datos.mesaNumero}. Escanea el QR de esa mesa para pedir algo más.
+        </p>}
+        {borradorTrasladado && (
+          <div className="mx-4 mt-4 rounded-2xl bg-orange-50 px-4 py-3">
+            <p>Tenías productos en el carrito antes de cambiar de mesa.</p>
+            <button type="button" className="mf-enlace" onClick={recuperarBorrador}>Recuperar carrito en la mesa {numeroMesa}</button>
+          </div>
+        )}
         {mesaId && (
           <>
             <AvisoLlamada llamada={llamada} />

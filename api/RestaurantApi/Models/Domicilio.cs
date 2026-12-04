@@ -10,12 +10,11 @@ namespace RestaurantApi.Models
     {
         [Key]
         public int Id { get; set; }
+        public decimal? CostoInsumos { get; set; }
 
-        [Required]
-        public int ClienteId { get; set; }
+        public int? ClienteId { get; set; }
 
-        [Required]
-        public int DireccionId { get; set; }
+        public int? DireccionId { get; set; }
 
         [Required]
         public DateTime FechaPedido { get; set; } = DateTime.UtcNow;
@@ -50,6 +49,19 @@ namespace RestaurantApi.Models
 
         [Required]
         public int UsuarioCreadorId { get; set; }
+
+        public int? CanalId { get; set; }
+        [MaxLength(80)]
+        public string? CanalNombre { get; set; }
+        public bool CanalExterno { get; set; }
+        [MaxLength(100)]
+        public string? ReferenciaExterna { get; set; }
+        [MaxLength(36)]
+        public string? ClaveEnvio { get; set; }
+        public decimal? Comision { get; set; }
+        public decimal? CostoEntrega { get; set; }
+        public decimal? CostoEmpaque { get; set; }
+        public decimal? MontoLiquidado { get; set; }
 
         public int? DomiciliarioId { get; set; }
 
@@ -86,10 +98,10 @@ namespace RestaurantApi.Models
 
         // Navegación
         [ForeignKey("ClienteId")]
-        public virtual Cliente Cliente { get; set; } = null!;
+        public virtual Cliente? Cliente { get; set; }
 
         [ForeignKey("DireccionId")]
-        public virtual Direccion Direccion { get; set; } = null!;
+        public virtual Direccion? Direccion { get; set; }
 
         [ForeignKey("UsuarioCreadorId")]
         public virtual Usuario UsuarioCreador { get; set; } = null!;

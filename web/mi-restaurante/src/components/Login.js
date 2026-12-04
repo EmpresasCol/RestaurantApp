@@ -1,7 +1,7 @@
 // src/components/Login.js
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, ArrowRight, ChefHat, Eye, EyeOff, Package, QrCode, Receipt, Smartphone } from 'lucide-react';
+import { AlertCircle, ArrowRight, ChefHat, Eye, EyeOff, Package, QrCode, Receipt } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useMarca } from '../context/MarcaContext';
 
@@ -19,7 +19,6 @@ function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [esMesero, setEsMesero] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const { login } = useAuth();
@@ -28,18 +27,12 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setEsMesero(false);
     setCargando(true);
 
     try {
       await login({ username, password });
     } catch (err) {
-      if (err.message.includes('mesero') || err.message.includes('móvil')) {
-        setEsMesero(true);
-        setPassword('');
-      } else {
-        setError(err.message);
-      }
+      setError(err.message);
     } finally {
       setCargando(false);
     }
@@ -113,15 +106,6 @@ function Login() {
             </div>
           )}
 
-          {esMesero && (
-            <div role="status" className="mt-6 flex items-start gap-3 rounded-xl bg-purple-50 p-4">
-              <Smartphone className="mt-0.5 shrink-0 text-purple-700" size={18} />
-              <p className="text-[14px] font-medium text-purple-900">
-                Las cuentas que solo tienen el cargo de mesera entran por la app móvil. Inicia sesión allí con el mismo usuario.
-              </p>
-            </div>
-          )}
-
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
               <label htmlFor="username" className="mb-2 block text-[14px] font-semibold text-espresso">
@@ -185,7 +169,7 @@ function Login() {
             </button>
           </form>
 
-          <p className="mt-10 text-[13px] text-gray-500">El cargo de mesera se usa en la app móvil. Cocina y caja se abren aquí.</p>
+          <p className="mt-10 text-[13px] text-gray-500">Meseros, cocina y caja pueden entrar con su cuenta del restaurante.</p>
         </motion.div>
       </main>
     </div>

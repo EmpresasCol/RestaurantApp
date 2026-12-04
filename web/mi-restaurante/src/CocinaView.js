@@ -5,7 +5,7 @@ import { AlertCircle, BellRing, Check, ChefHat, Clock, LogOut, MapPin, MessageSq
 import { useAuth } from "./context/AuthContext"
 import { useCambios } from "./services/realtime"
 import * as api from "./services/api"
-import { actualizarEstadoDomicilio, prepararDomicilio } from "./services/domiciliosApi"
+import { actualizarEstadoDomicilio, getDomiciliosActivos, prepararDomicilio } from "./services/domiciliosApi"
 import { useMarca } from "./context/MarcaContext"
 
 const ease = [0.16, 1, 0.3, 1]
@@ -70,7 +70,7 @@ function Ticket({ pedido, minutos, enCarga, onListo, onEmpezar }) {
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-white">
             {esDomicilio && <Truck size={20} className="text-purple-300" aria-hidden="true" />}
-            {esDomicilio ? "Domicilio" : `Mesa ${pedido.mesa}`}
+            {esDomicilio ? (pedido.canal ?? "Domicilio") : `Mesa ${pedido.mesa}`}
           </p>
           <p className="tabular mt-0.5 text-[15px] font-semibold text-orange-200">Orden #{idVisible}</p>
         </div>
@@ -221,7 +221,14 @@ function CocinaView({ pedidos = [], onActualizarPedidos, incrustada = false }) {
 
   const cargarTodosLosDatos = useCallback(async () => {
     try {
-      setDomicilios([])
+      const lista = await getDomiciliosActivos()
+      setDomicilios(lista.map((d) => ({
+        id: `domicilio-${d.id}`, domicilioId: d.id, tipo: "domicilio", estado: d.estado,
+        hora: new Date(d.fechaPedido), empezado: d.cocinaEmpezo,
+        cliente: d.clienteNombre, telefono: d.clienteTelefono, direccion: d.direccionCompleta,
+        domiciliario: d.domiciliarioNombre, canal: d.canalNombre,
+        items: d.detalles.map((l) => ({ id: l.id, nombre: l.platilloNombre, cantidad: l.cantidad, notas: l.nota }))
+      })))
     } catch (error) {
       console.error("Error al cargar domicilios:", error)
     }

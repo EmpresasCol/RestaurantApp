@@ -66,7 +66,18 @@ namespace RestaurantApi.Services
                 ? new List<(int, int)>()
                 : pedido.Detalles.SelectMany(AdicionPedido.ParaInventario).ToList();
 
-            return await SincronizarAsync(new Origen("Pedido", pedidoId, pedido.UsuarioId), lineas, exigirDetalles: !cancelar);
+            var origen = new Origen("Pedido", pedidoId, pedido.UsuarioId);
+            var resultado = await SincronizarAsync(origen, lineas, exigirDetalles: !cancelar);
+            if (resultado.Exitoso && !cancelar)
+            {
+                var costo = await CostoRegistradoAsync(origen, lineas);
+                if (costo != pedido.CostoInsumos)
+                {
+                    pedido.CostoInsumos = costo;
+                    await _context.SaveChangesAsync();
+                }
+            }
+            return resultado;
         }
 
         private async Task<ResultadoInventarioDto> SincronizarDomicilioAsync(int domicilioId, bool cancelar)
@@ -80,9 +91,20 @@ namespace RestaurantApi.Services
 
             var lineas = cancelar || domicilio.Estado == "Cancelado"
                 ? new List<(int, int)>()
-                : domicilio.Detalles.Select(d => (d.PlatilloId, d.Cantidad)).ToList();
+                : domicilio.Detalles.SelectMany(AdicionPedido.ParaInventario).ToList();
 
-            return await SincronizarAsync(new Origen("Domicilio", domicilioId, domicilio.UsuarioCreadorId), lineas, exigirDetalles: !cancelar);
+            var origen = new Origen("Domicilio", domicilioId, domicilio.UsuarioCreadorId);
+            var resultado = await SincronizarAsync(origen, lineas, exigirDetalles: !cancelar);
+            if (resultado.Exitoso && !cancelar)
+            {
+                var costo = await CostoRegistradoAsync(origen, lineas);
+                if (costo != domicilio.CostoInsumos)
+                {
+                    domicilio.CostoInsumos = costo;
+                    await _context.SaveChangesAsync();
+                }
+            }
+            return resultado;
         }
 
         private async Task<ResultadoInventarioDto> SincronizarAsync(Origen origen, List<(int PlatilloId, int Cantidad)> lineas, bool exigirDetalles)
@@ -292,6 +314,24 @@ namespace RestaurantApi.Services
             var nombres = await _context.Platillos.Where(p => afectados.Contains(p.Id)).Select(p => p.Nombre).ToListAsync();
 
             return $"Platillo no disponible por el momento: {string.Join(", ", nombres)}. No hay ingredientes suficientes.";
+        }
+
+        private async Task<decimal?> CostoRegistradoAsync(Origen origen, List<(int PlatilloId, int Cantidad)> lineas)
+        {
+            var ids = lineas.Select(l => l.PlatilloId).Distinct().ToList();
+            var insumos = await InsumosPorPlatilloAsync(ids, soloObligatorios: false);
+            if (ids.Count == 0 || ids.Any(id => !insumos.TryGetValue(id, out var lista) || lista.Count == 0))
+                return null;
+            var movimientos = await MovimientosDeAsync(origen);
+            if (movimientos.Count == 0 || movimientos.Any(m => m.CostoUnitario is null or <= 0))
+                return null;
+            var esperado = await ConsumoDeseadoAsync(lineas);
+            var neto = movimientos.GroupBy(m => m.ProductoId).ToDictionary(g => g.Key,
+                g => g.Sum(m => m.TipoMovimiento == "Salida" ? m.Cantidad : -m.Cantidad));
+            if (esperado.Any(p => Math.Abs(p.Value - neto.GetValueOrDefault(p.Key)) > .01m))
+                return null;
+            return Math.Round(movimientos.Sum(m =>
+                (m.TipoMovimiento == "Salida" ? m.Cantidad : -m.Cantidad) * m.CostoUnitario!.Value), 2);
         }
 
         private Task<List<MovimientoInventario>> MovimientosDeAsync(Origen origen) => _context.MovimientosInventario

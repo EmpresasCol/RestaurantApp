@@ -7,6 +7,7 @@ namespace RestaurantApi.Models
         public int? PagoId { get; set; }
         /// <summary>Domicilio que cubre esta factura (se emite al entregarlo y cobrarlo).</summary>
         public int? DomicilioId { get; set; }
+        public int? MesaNumeroEmision { get; set; }
         public string NumeroFactura { get; set; } = null!;
         public string? NitCliente { get; set; }
         public string? NombreCliente { get; set; }

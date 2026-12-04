@@ -287,8 +287,11 @@ app.UseAuthorization();
 app.Use(async (context, next) =>
 {
     var path = context.Request.Path.Value?.ToLowerInvariant() ?? "";
-    var disabled = new[] { "/api/domicilios", "/api/publico/domicilios", "/api/domiciliarios", "/api/admin/domiciliarios", "/api/clientes", "/api/direcciones", "/api/compras/ordenes", "/api/compras/reposicion", "/api/compras/recepciones", "/api/inventario/proveedores" };
-    if (disabled.Any(prefix => path == prefix || path.StartsWith(prefix + "/")))
+    var disabled = new[] { "/api/publico/domicilios", "/api/compras/ordenes", "/api/compras/reposicion", "/api/compras/recepciones", "/api/inventario/proveedores" };
+    var modulosDomicilio = new[] { "/api/domicilios", "/api/domiciliarios", "/api/admin/domiciliarios", "/api/clientes", "/api/direcciones" };
+    if (disabled.Any(prefix => path == prefix || path.StartsWith(prefix + "/")) ||
+        (!app.Configuration.GetValue("Operacion:PedidosDomicilio", true) &&
+         modulosDomicilio.Any(prefix => path == prefix || path.StartsWith(prefix + "/"))))
     {
         context.Response.StatusCode = StatusCodes.Status404NotFound;
         await context.Response.WriteAsJsonAsync(new { message = "Este módulo no está habilitado en el restaurante" });
@@ -316,6 +319,8 @@ app.Use(async (context, next) =>
     {
         var hub = context.RequestServices.GetRequiredService<IHubContext<QproHub>>();
         await hub.Clients.All.SendAsync("cambio", tema);
+        if (tema == TemaRealtime.Mesas && context.Request.Path.Value?.EndsWith("/traslados", StringComparison.OrdinalIgnoreCase) == true)
+            await hub.Clients.All.SendAsync("cambio", TemaRealtime.Pedidos);
     }
     catch (Exception ex)
     {

@@ -60,7 +60,7 @@ function TarjetaMesa({ mesa, cuenta, info, onAbrir }) {
   );
 }
 
-function DetalleMesa({ mesa, cuenta, info, onCerrar, onCobrar, onCambio, mostrar }) {
+function DetalleMesa({ mesa, cuenta, info, onCerrar, onCobrar, onTrasladar, onCambio, mostrar }) {
   const [ocupado, setOcupado] = useState(null);
 
   const hacer = async (clave, accion, exito) => {
@@ -98,6 +98,7 @@ function DetalleMesa({ mesa, cuenta, info, onCerrar, onCobrar, onCambio, mostrar
               Liberar mesa
             </BotonConfirmar>
           )}
+          {cuenta && onTrasladar && <Boton variante="secundario" onClick={() => onTrasladar(mesa.id)}>Cambiar de mesa</Boton>}
           {cuenta && (
             <Boton onClick={() => onCobrar(mesa.id)} disabled={soloEnCocina}>
               <Receipt size={16} aria-hidden="true" /> {soloEnCocina ? 'Cobrar' : `Cobrar ${pesos(cuenta.totalCobrable)}`}
@@ -181,7 +182,7 @@ function DetalleMesa({ mesa, cuenta, info, onCerrar, onCobrar, onCambio, mostrar
   );
 }
 
-export default function TableroMesas({ mesas, cuentas, llamadas, cargando, error, onReintentar, onCobrar, onCambio, mostrar }) {
+export default function TableroMesas({ mesas, cuentas, llamadas, cargando, error, onReintentar, onCobrar, onTrasladar, onCambio, mostrar }) {
   const [filtro, setFiltro] = useState('todas');
   const [abierta, setAbierta] = useState(null);
 
@@ -244,6 +245,7 @@ export default function TableroMesas({ mesas, cuentas, llamadas, cargando, error
         info={seleccion?.info ?? {}}
         onCerrar={() => setAbierta(null)}
         onCobrar={(id) => { setAbierta(null); onCobrar(id); }}
+        onTrasladar={onTrasladar}
         onCambio={onCambio}
         mostrar={mostrar}
       />

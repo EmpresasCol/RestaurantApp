@@ -58,7 +58,7 @@ namespace RestaurantApi.Services
             d.Estado = "Entregado";
             d.FechaEntrega = ahora;
             d.InicioPreparacion ??= d.FechaPedido;
-            if (cobradoEnCaja || d.DomiciliarioId == null) d.FechaLiquidacion = ahora;
+            if (!d.CanalExterno && (cobradoEnCaja || d.DomiciliarioId == null)) d.FechaLiquidacion = ahora;
 
             // La entrega y su factura se guardan juntas: sin numeración vigente no queda un
             // domicilio entregado sin documento.

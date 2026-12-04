@@ -1,5 +1,5 @@
+using System.Text.Json;
 // api/RestaurantApi/Controllers/DomiciliosController.cs
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +11,7 @@ namespace RestaurantApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Administrador,Caja,Cocina")]
+    [Authorize(Roles = "Administrador,Caja,Cocina,Mesero")]
     public class DomiciliosController : ControllerBase
     {
         private const int CantidadMaximaPorLinea = 100;
@@ -26,16 +26,40 @@ namespace RestaurantApi.Controllers
             _inventarioService = inventarioService;
         }
 
+        private IQueryable<Domicilio> Consulta() => _context.Domicilios.AsNoTracking()
+            .Include(d => d.Cliente).Include(d => d.Direccion).Include(d => d.UsuarioCreador)
+            .Include(d => d.Domiciliario).Include(d => d.Detalles).ThenInclude(d => d.Platillo);
+
+        public record LiquidarCanalDto(decimal Monto, decimal? Comision, decimal? CostoEntrega, decimal? CostoEmpaque);
+
+        [HttpPut("{id:int}/liquidacion-canal")]
+        [Authorize(Roles = "Administrador,Caja")]
+        public async Task<IActionResult> LiquidarCanal(int id, LiquidarCanalDto dto)
+        {
+            if (dto.Monto < 0 || dto.Comision < 0 || dto.CostoEntrega < 0 || dto.CostoEmpaque < 0)
+                return BadRequest(new { message = "Los importes de liquidación deben ser positivos o cero." });
+            var domicilio = await _context.Domicilios.FindAsync(id);
+            if (domicilio == null) return NotFound();
+            if (!domicilio.CanalExterno || domicilio.Estado != "Entregado")
+                return Conflict(new { message = "Solo se liquidan entregas de canales externos." });
+            domicilio.MontoLiquidado = dto.Monto;
+            domicilio.Comision = dto.Comision ?? domicilio.Comision;
+            domicilio.CostoEntrega = dto.CostoEntrega ?? domicilio.CostoEntrega;
+            domicilio.CostoEmpaque = dto.CostoEmpaque ?? domicilio.CostoEmpaque;
+            domicilio.FechaLiquidacion ??= DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
+
         // GET: api/domicilios
         [HttpGet]
         public async Task<ActionResult<IEnumerable<DomicilioResponseDto>>> GetDomicilios()
         {
-            var domicilios = await _context.Domicilios
+            var domicilios = await Consulta()
                 .OrderByDescending(d => d.FechaPedido)
-                .Select(AResponseDto)
                 .ToListAsync();
 
-            return Ok(await ConFacturaAsync(domicilios));
+            return Ok(await ConFacturaAsync(domicilios.Select(AResponseDto).ToList()));
         }
 
         // GET: api/domicilios/activos
@@ -43,28 +67,26 @@ namespace RestaurantApi.Controllers
         [HttpGet("activos")]
         public async Task<ActionResult<IEnumerable<DomicilioResponseDto>>> GetDomiciliosActivos()
         {
-            var domicilios = await _context.Domicilios
+            var domicilios = await Consulta()
                 .Where(d => EstadosActivos.Contains(d.Estado))
                 .OrderBy(d => d.FechaPedido)
-                .Select(AResponseDto)
                 .ToListAsync();
 
-            return Ok(await ConFacturaAsync(domicilios));
+            return Ok(await ConFacturaAsync(domicilios.Select(AResponseDto).ToList()));
         }
 
         // GET: api/domicilios/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<DomicilioResponseDto>> GetDomicilio(int id)
         {
-            var domicilio = await _context.Domicilios
+            var domicilio = await Consulta()
                 .Where(d => d.Id == id)
-                .Select(AResponseDto)
                 .FirstOrDefaultAsync();
 
             if (domicilio == null)
                 return NotFound(new { message = "Domicilio no encontrado" });
 
-            return Ok((await ConFacturaAsync(new List<DomicilioResponseDto> { domicilio }))[0]);
+            return Ok((await ConFacturaAsync(new List<DomicilioResponseDto> { AResponseDto(domicilio) }))[0]);
         }
 
         // GET: api/domicilios/hoy
@@ -73,20 +95,38 @@ namespace RestaurantApi.Controllers
         public async Task<ActionResult<IEnumerable<DomicilioResponseDto>>> GetDomiciliosHoy()
         {
             var hoy = HoraLocal.InicioDeHoyUtc();
-            var domicilios = await _context.Domicilios
-                .Where(d => d.FechaPedido >= hoy || EstadosActivos.Contains(d.Estado))
+            var domicilios = await Consulta()
+                .Where(d => d.FechaPedido >= hoy || EstadosActivos.Contains(d.Estado) ||
+                    (d.CanalExterno && d.Estado == "Entregado" && d.FechaLiquidacion == null))
                 .OrderByDescending(d => d.FechaPedido)
-                .Select(AResponseDto)
                 .ToListAsync();
 
-            return Ok(await ConFacturaAsync(domicilios));
+            return Ok(await ConFacturaAsync(domicilios.Select(AResponseDto).ToList()));
         }
 
         // POST: api/domicilios
         [HttpPost]
-        [Authorize(Roles = "Administrador,Caja")]
+        [Authorize(Roles = "Administrador,Caja,Mesero")]
         public async Task<ActionResult<DomicilioResponseDto>> CreateDomicilio([FromBody] CreateDomicilioDto dto)
         {
+            var usuario = QproClaims.IdUsuario(HttpContext?.User);
+            var clave = dto.ClaveEnvio?.ToString();
+            if (clave != null && usuario != null)
+            {
+                var previo = await Consulta().FirstOrDefaultAsync(d => d.UsuarioCreadorId == usuario && d.ClaveEnvio == clave);
+                if (previo != null) return Ok(AResponseDto(previo));
+            }
+            var canal = dto.CanalId is int idCanal ? await _context.CanalesDomicilio.FindAsync(idCanal) : null;
+            if (dto.CanalId != null && canal?.Activo != true)
+                return BadRequest(new { message = "Selecciona un canal de domicilio activo." });
+            var externo = canal?.Externo == true;
+            var referencia = string.IsNullOrWhiteSpace(dto.ReferenciaExterna) ? null : dto.ReferenciaExterna.Trim();
+            if (referencia?.Length > 100 || dto.Comision < 0 || dto.CostoEntrega < 0 || dto.CostoEmpaque < 0 ||
+                dto.NotasInternas?.Length > 500 || dto.NotasCliente?.Length > 500)
+                return BadRequest(new { message = "Revisa la referencia y los costos del domicilio." });
+            if (referencia != null && await _context.Domicilios.AnyAsync(d => d.CanalId == dto.CanalId && d.ReferenciaExterna == referencia))
+                return Conflict(new { message = "Ya se registró esta referencia en el canal seleccionado." });
+
             if (dto.Detalles == null || dto.Detalles.Count == 0)
                 return BadRequest(new { message = "El domicilio debe incluir al menos un platillo" });
 
@@ -100,10 +140,10 @@ namespace RestaurantApi.Controllers
             if (metodoPago == null)
                 return BadRequest(new { message = "Método de pago inválido" });
 
-            if (!await _context.Clientes.AnyAsync(c => c.Id == dto.ClienteId))
+            if (!externo && !await _context.Clientes.AnyAsync(c => c.Id == dto.ClienteId))
                 return BadRequest(new { message = "Cliente no encontrado" });
 
-            if (!await _context.Direcciones.AnyAsync(d => d.Id == dto.DireccionId && d.ClienteId == dto.ClienteId))
+            if (!externo && !await _context.Direcciones.AnyAsync(d => d.Id == dto.DireccionId && d.ClienteId == dto.ClienteId))
                 return BadRequest(new { message = "Dirección no encontrada para el cliente" });
 
             // Quien crea el domicilio es el usuario del token, no el que diga el cuerpo.
@@ -111,7 +151,11 @@ namespace RestaurantApi.Controllers
             if (!await _context.Usuarios.AnyAsync(u => u.Id == usuarioCreadorId))
                 return BadRequest(new { message = "Usuario creador no válido" });
 
-            var platilloIds = dto.Detalles.Select(d => d.PlatilloId).Distinct().ToList();
+            if (dto.Detalles.Count > PedidosController.MaximoLineas ||
+                dto.Detalles.Any(d => d.Nota?.Length > PedidosController.MaximoNota || d.Adiciones?.Count > PedidosController.MaximoLineas || d.Incluidas?.Count > 3))
+                return BadRequest(new { message = "Revisa la cantidad de líneas y las indicaciones." });
+            var platilloIds = dto.Detalles.SelectMany(d => (d.Adiciones ?? []).Concat(d.Incluidas ?? []).Append(d.PlatilloId))
+                .Distinct().ToList();
             var platillos = await _context.Platillos
                 .Where(p => platilloIds.Contains(p.Id) && p.Activo)
                 .ToDictionaryAsync(p => p.Id);
@@ -120,37 +164,54 @@ namespace RestaurantApi.Controllers
             if (faltantes.Count > 0)
                 return BadRequest(new { message = $"Platillo(s) que no existen o ya no están en la carta: {string.Join(", ", faltantes)}" });
 
-            var sinStock = await _inventarioService.VerificarStockDomicilioAsync(0, dto.Detalles.Select(d => (d.PlatilloId, d.Cantidad)));
-            if (sinStock != null)
-                return BadRequest(new { message = sinStock });
-
-            var detalles = dto.Detalles.Select(d => new DomicilioDetalle
+            var detalles = new List<DomicilioDetalle>();
+            foreach (var entrada in dto.Detalles)
             {
-                PlatilloId = d.PlatilloId,
-                Cantidad = d.Cantidad,
-                PrecioUnitario = platillos[d.PlatilloId].Precio,
-                Subtotal = platillos[d.PlatilloId].Precio * d.Cantidad,
-                Nota = d.Nota ?? ""
-            }).ToList();
+                var variante = platillos[entrada.PlatilloId];
+                AdicionPedido[] opciones = [];
+                if (canal != null)
+                {
+                    var invalida = PersonalizacionCartaQr.Validar(entrada, variante, platillos, out opciones);
+                    if (invalida != null) return BadRequest(new { message = invalida });
+                }
+                var precio = variante.Precio + opciones.Sum(o => o.Precio);
+                if (entrada.PrecioEsperado is decimal esperado && precio != esperado)
+                    return Conflict(new { message = $"Cambió el precio de {variante.Nombre}. Revisa el pedido." });
+
+                detalles.Add(new DomicilioDetalle
+                {
+                    PlatilloId = variante.Id, Cantidad = entrada.Cantidad, PrecioUnitario = precio,
+                    Subtotal = precio * entrada.Cantidad, Nota = entrada.Nota ?? "",
+                    AdicionesJson = opciones.Length == 0 ? null : JsonSerializer.Serialize(opciones)
+                });
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+            var sinStock = await _inventarioService.VerificarStockDomicilioAsync(0, detalles.SelectMany(AdicionPedido.ParaInventario));
+            if (sinStock != null) return BadRequest(new { message = sinStock });
 
             var subtotal = detalles.Sum(d => d.Subtotal);
-            var errorPago = ValidarPagaCon(dto.PagaCon, metodoPago, dto.PagadoAnticipado, subtotal + dto.CostoEnvio);
+            var errorPago = ValidarPagaCon(externo ? null : dto.PagaCon, metodoPago, externo || dto.PagadoAnticipado, subtotal + dto.CostoEnvio);
             if (errorPago != null)
                 return BadRequest(new { message = errorPago });
 
             // Domicilio y detalles en un solo SaveChanges.
             var domicilio = new Domicilio
             {
-                ClienteId = dto.ClienteId,
-                DireccionId = dto.DireccionId,
+                ClienteId = externo ? null : dto.ClienteId,
+                DireccionId = externo ? null : dto.DireccionId,
+                CanalId = canal?.Id, CanalNombre = canal?.Nombre, CanalExterno = externo,
+                ReferenciaExterna = referencia, ClaveEnvio = clave,
+                Comision = dto.Comision, CostoEntrega = dto.CostoEntrega, CostoEmpaque = dto.CostoEmpaque,
+                OrigenPedido = canal == null ? "Admin" : "Web",
                 FechaPedido = DateTime.UtcNow,
                 Estado = "EnPreparacion",
                 Subtotal = subtotal,
                 CostoEnvio = dto.CostoEnvio,
                 Total = subtotal + dto.CostoEnvio,
                 MetodoPago = metodoPago,
-                PagadoAnticipado = dto.PagadoAnticipado,
-                PagaCon = metodoPago == "Efectivo" && !dto.PagadoAnticipado ? dto.PagaCon : null,
+                PagadoAnticipado = externo || dto.PagadoAnticipado,
+                PagaCon = !externo && metodoPago == "Efectivo" && !dto.PagadoAnticipado ? dto.PagaCon : null,
                 NotasCliente = dto.NotasCliente ?? "",
                 NotasInternas = dto.NotasInternas ?? "",
                 UsuarioCreadorId = usuarioCreadorId,
@@ -159,16 +220,31 @@ namespace RestaurantApi.Controllers
             };
 
             _context.Domicilios.Add(domicilio);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                await tx.RollbackAsync();
+                await tx.DisposeAsync();
+                _context.ChangeTracker.Clear();
+                var repetido = clave == null ? null : await Consulta().FirstOrDefaultAsync(d => d.ClaveEnvio == clave && d.UsuarioCreadorId == usuarioCreadorId);
+                if (repetido != null) return Ok(AResponseDto(repetido));
+                if (referencia != null && await _context.Domicilios.AnyAsync(d => d.CanalId == dto.CanalId && d.ReferenciaExterna == referencia))
+                    return Conflict(new { message = "Ya se registró esta referencia en el canal seleccionado." });
+                throw;
+            }
 
-            await _inventarioService.DescontarStockPorDomicilioAsync(domicilio.Id);
+            var inventario = await _inventarioService.DescontarStockPorDomicilioAsync(domicilio.Id);
+            if (!inventario.Exitoso) return Conflict(new { message = inventario.Mensaje });
+            await tx.CommitAsync();
 
-            var domicilioCreado = await _context.Domicilios
+            var domicilioCreado = await Consulta()
                 .Where(d => d.Id == domicilio.Id)
-                .Select(AResponseDto)
                 .FirstAsync();
 
-            return CreatedAtAction(nameof(GetDomicilio), new { id = domicilio.Id }, domicilioCreado);
+            return CreatedAtAction(nameof(GetDomicilio), new { id = domicilio.Id }, AResponseDto(domicilioCreado));
         }
 
         // PUT: api/domicilios/{id}/preparar
@@ -205,7 +281,7 @@ namespace RestaurantApi.Controllers
             if (domicilio == null)
                 return NotFound(new { message = "Domicilio no encontrado" });
 
-            if (string.IsNullOrWhiteSpace(dto.Estado) || !EstadosPedido.EsEstadoDomicilio(dto.Estado) || dto.Estado == "Recogido")
+            if (string.IsNullOrWhiteSpace(dto.Estado) || !EstadosPedido.EsEstadoDomicilio(dto.Estado) || (dto.Estado == "Recogido" && !domicilio.CanalExterno))
                 return BadRequest(new { message = "Estado inválido" });
 
             if (!EstadosPedido.PuedeCambiarDomicilio(domicilio.Estado, dto.Estado))
@@ -215,7 +291,9 @@ namespace RestaurantApi.Controllers
                 return NoContent();
 
             // La cocina prepara; entregar y cancelar son de caja o del administrador.
-            if (User.IsInRole(nameof(RolUsuario.Cocina)) && dto.Estado is not ("Listo" or "EnPreparacion"))
+            if (dto.Estado is "Listo" or "EnPreparacion" && !(User.IsInRole("Administrador") || User.IsInRole("Cocina")))
+                return Forbid();
+            if (!(User.IsInRole("Administrador") || User.IsInRole("Caja") || User.IsInRole("Mesero")) && dto.Estado is not ("Listo" or "EnPreparacion"))
                 return StatusCode(StatusCodes.Status403Forbidden, new { message = "La cocina solo marca el domicilio listo" });
 
             try
@@ -229,6 +307,7 @@ namespace RestaurantApi.Controllers
                 else
                 {
                     domicilio.Estado = dto.Estado;
+                    if (dto.Estado is "Recogido" or "EnCamino") domicilio.FechaRecogida ??= DateTime.UtcNow;
                     if (dto.Estado == "Listo")
                         domicilio.InicioPreparacion ??= DateTime.UtcNow;
                     if (dto.Estado == "Cancelado")
@@ -263,6 +342,8 @@ namespace RestaurantApi.Controllers
         public async Task<IActionResult> AsignarDomiciliario(int id, [FromBody] AsignarDomiciliarioDto dto)
         {
             var domicilio = await _context.Domicilios.FindAsync(id);
+            if (domicilio?.CanalExterno == true) return BadRequest(new { message = "El repartidor lo gestiona el canal externo." });
+
             if (domicilio == null)
                 return NotFound(new { message = "Domicilio no encontrado" });
             if (domicilio.Estado is not ("EnPreparacion" or "Listo"))
@@ -441,16 +522,16 @@ namespace RestaurantApi.Controllers
             return domicilios;
         }
 
-        private static readonly Expression<Func<Domicilio, DomicilioResponseDto>> AResponseDto = d => new DomicilioResponseDto
+        private static DomicilioResponseDto AResponseDto(Domicilio d) => new()
         {
             Id = d.Id,
-            ClienteId = d.ClienteId,
-            ClienteNombre = d.Cliente.Nombre,
-            ClienteTelefono = d.Cliente.Telefono,
-            DireccionId = d.DireccionId,
-            DireccionCompleta = d.Direccion.DireccionCompleta,
-            Barrio = d.Direccion.Barrio ?? "",
-            ReferenciasAdicionales = d.Direccion.ReferenciasAdicionales ?? "",
+            ClienteId = d.ClienteId ?? 0,
+            ClienteNombre = d.Cliente?.Nombre ?? d.CanalNombre ?? "Domicilio",
+            ClienteTelefono = d.Cliente?.Telefono ?? "",
+            DireccionId = d.DireccionId ?? 0,
+            DireccionCompleta = d.Direccion?.DireccionCompleta ?? "",
+            Barrio = d.Direccion?.Barrio ?? "",
+            ReferenciasAdicionales = d.Direccion?.ReferenciasAdicionales ?? "",
             FechaPedido = d.FechaPedido,
             Estado = d.Estado,
             Subtotal = d.Subtotal,
@@ -475,6 +556,8 @@ namespace RestaurantApi.Controllers
                 : null,
             TieneComprobante = d.ComprobantePago != null,
             OrigenPedido = d.OrigenPedido,
+            CanalId = d.CanalId, CanalNombre = d.CanalNombre, CanalExterno = d.CanalExterno,
+            ReferenciaExterna = d.ReferenciaExterna, MontoLiquidado = d.MontoLiquidado,
             PorLiquidar = d.Estado == "Entregado" && d.MetodoPago == "Efectivo" && !d.PagadoAnticipado
                           && d.FechaLiquidacion == null && d.DomiciliarioId != null,
             Detalles = d.Detalles.Select(dd => new DomicilioDetalleDto
@@ -485,7 +568,7 @@ namespace RestaurantApi.Controllers
                 Cantidad = dd.Cantidad,
                 PrecioUnitario = dd.PrecioUnitario,
                 Subtotal = dd.Subtotal,
-                Nota = dd.Nota ?? ""
+                Nota = AdicionPedido.Describir(dd) ?? ""
             }).ToList()
         };
     }

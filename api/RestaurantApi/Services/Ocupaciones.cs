@@ -23,16 +23,26 @@ namespace RestaurantApi.Services
         /// una mesa a la que le acaba de entrar un pedido ni se cobra dos veces la misma cuenta.
         /// EF InMemory (pruebas) no tiene candados: allí solo abre la transacción.
         /// </summary>
-        public static async Task<IDbContextTransaction> BloquearMesaAsync(RestauranteContext ctx, int mesaId)
+        public static Task<IDbContextTransaction> BloquearMesaAsync(RestauranteContext ctx, int mesaId)
+            => BloquearMesasAsync(ctx, mesaId);
+
+        public static async Task<IDbContextTransaction> BloquearMesasAsync(RestauranteContext ctx, params int[] ids)
         {
             if (!ctx.Database.IsRelational())
                 return await ctx.Database.BeginTransactionAsync();
 
-            // READ COMMITTED: lo que se lee después de esperar el candado es lo ya confirmado por
-            // quien lo tenía (en MySQL y en TiDB), no una foto tomada antes de la espera.
             var tx = await ctx.Database.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
-            await ctx.Database.ExecuteSqlInterpolatedAsync($"SELECT Id FROM Mesas WHERE Id = {mesaId} FOR UPDATE");
-            return tx;
+            try
+            {
+                foreach (var id in ids.Distinct().Order())
+                    await ctx.Database.ExecuteSqlInterpolatedAsync($"SELECT Id FROM Mesas WHERE Id = {id} FOR UPDATE");
+                return tx;
+            }
+            catch
+            {
+                await tx.DisposeAsync();
+                throw;
+            }
         }
 
         public static Task<Ocupacion?> AbiertaAsync(RestauranteContext ctx, int mesaId)
@@ -46,7 +56,9 @@ namespace RestaurantApi.Services
         {
             if (string.IsNullOrWhiteSpace(codigoMesa) || string.IsNullOrWhiteSpace(llave)) return null;
             return await ctx.Ocupaciones
-                .Where(o => o.Token == llave && o.Abierta == true && o.Mesa!.CodigoQR == codigoMesa)
+                .Where(o => o.Token == llave && o.Abierta == true &&
+                    (o.Mesa!.CodigoQR == codigoMesa || ctx.TrasladosMesa.Any(t => t.OcupacionId == o.Id &&
+                        ctx.Mesas.Any(m => m.Id == t.MesaOrigenId && m.CodigoQR == codigoMesa))))
                 .Select(o => (int?)o.Id)
                 .FirstOrDefaultAsync();
         }

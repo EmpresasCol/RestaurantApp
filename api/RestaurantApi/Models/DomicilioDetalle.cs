@@ -12,6 +12,8 @@ namespace RestaurantApi.Models
         [Required]
         public int DomicilioId { get; set; }
 
+        public string? AdicionesJson { get; set; }
+
         [Required]
         public int PlatilloId { get; set; }
 

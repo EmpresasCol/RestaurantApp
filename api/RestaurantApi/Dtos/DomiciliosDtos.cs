@@ -25,6 +25,12 @@ namespace RestaurantApi.Dtos
 
     public class CreateDomicilioDto
     {
+        public int? CanalId { get; set; }
+        public Guid? ClaveEnvio { get; set; }
+        public string? ReferenciaExterna { get; set; }
+        public decimal? Comision { get; set; }
+        public decimal? CostoEntrega { get; set; }
+        public decimal? CostoEmpaque { get; set; }
         public int ClienteId { get; set; }
         public int DireccionId { get; set; }
         public decimal CostoEnvio { get; set; }
@@ -38,12 +44,7 @@ namespace RestaurantApi.Dtos
         public List<CreateDomicilioDetalleDto> Detalles { get; set; } = new();
     }
 
-    public class CreateDomicilioDetalleDto
-    {
-        public int PlatilloId { get; set; }
-        public int Cantidad { get; set; }
-        public string? Nota { get; set; }
-    }
+    public class CreateDomicilioDetalleDto : CrearDetalleDto { }
 
     public class ActualizarEstadoDto
     {
@@ -113,6 +114,11 @@ namespace RestaurantApi.Dtos
 
     public class DomicilioResponseDto
     {
+        public int? CanalId { get; set; }
+        public string? CanalNombre { get; set; }
+        public bool CanalExterno { get; set; }
+        public string? ReferenciaExterna { get; set; }
+        public decimal? MontoLiquidado { get; set; }
         public int Id { get; set; }
         public int ClienteId { get; set; }
         public string ClienteNombre { get; set; } = null!;

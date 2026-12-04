@@ -10,7 +10,7 @@ namespace RestaurantApi.Controllers
     // Datos personales (Ley 1581/2012): solo personal que gestiona domicilios.
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Administrador,Caja")]
+    [Authorize(Roles = "Administrador,Caja,Mesero")]
     public class ClientesController : ControllerBase
     {
         private readonly RestauranteContext _context;
@@ -177,6 +177,7 @@ namespace RestaurantApi.Controllers
 
         // PUT: api/clientes/{id}
         [HttpPut("{id}")]
+        [Authorize(Roles = "Administrador,Caja")]
         public async Task<IActionResult> UpdateCliente(int id, [FromBody] ClienteDto dto)
         {
             var cliente = await _context.Clientes.FindAsync(id);
@@ -206,6 +207,7 @@ namespace RestaurantApi.Controllers
 
         // DELETE: api/clientes/{id}
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrador,Caja")]
         public async Task<IActionResult> DeleteCliente(int id)
         {
             var cliente = await _context.Clientes.FindAsync(id);

@@ -37,7 +37,7 @@ function ProtectedRoute({ permisos = [], children, fallback }) {
     
     switch (rolUsuario.toLowerCase()) {
       case 'mesero':
-        return 'Los meseros deben usar la aplicación móvil. Esta sección no está disponible en web.';
+        return 'El personal de salón puede abrir Pedidos para atender mesas y registrar domicilios.';
       case 'cocina':
         return 'El personal de cocina solo tiene acceso a la pantalla de órdenes de cocina.';
       case 'caja':

@@ -100,3 +100,11 @@ export const liquidarDomiciliario = (domiciliarioId) =>
 
 // ==================== ESTADÍSTICAS ====================
 export const getEstadisticasDomicilios = () => pedir('/domicilios/estadisticas/hoy', 'No se pudieron cargar las estadísticas');
+
+export const getCanales = () => pedir('/domicilios/canales', 'No se pudieron cargar los canales');
+export const guardarCanal = (canal) => enviar(
+  canal.id ? `/domicilios/canales/${canal.id}` : '/domicilios/canales',
+  'No se pudo guardar el canal', canal.id ? 'PUT' : 'POST', canal
+);
+export const liquidarCanal = (id, datos) =>
+  enviar(`/domicilios/${id}/liquidacion-canal`, 'No se pudo registrar la liquidación', 'PUT', datos);

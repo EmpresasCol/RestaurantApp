@@ -81,7 +81,7 @@ namespace RestaurantApi.Services
                 f.Propinas += grupo.Sum(x => x.Pago.MontoPropina);
                 f.Cobros += grupo.Select(x => Cuenta(x.Pago)).Distinct().Count();
             }
-            foreach (var d in domicilios)
+            foreach (var d in domicilios.Where(d => !d.CanalExterno))
             {
                 var f = filas[Cuentas.GrupoMetodo(d.MetodoPago)];
                 f.Domicilios += d.Total;
@@ -143,7 +143,7 @@ namespace RestaurantApi.Services
                 CuentasAbiertas = abiertos.Select(p => p.MesaId).Distinct().Count(),
                 ValorAbierto = abiertos.Sum(Cuentas.Consumo)
             };
-            cierre.TotalRecaudado = cierre.VentasMesa + cierre.Propinas + cierre.VentasDomicilio + cierre.Envios;
+            cierre.TotalRecaudado = cierre.VentasMesa + cierre.Propinas + domicilios.Where(d => !d.CanalExterno).Sum(d => d.Total);
             cierre.EsHoy = fechaColombia.Date == HoraLocal.AhoraColombia().Date;
             cierre.DomiciliosEnCurso = await _ctx.Domicilios.CountAsync(d => d.Estado == "EnPreparacion" || d.Estado == "Listo" || d.Estado == "Recogido" || d.Estado == "EnCamino");
 
@@ -152,12 +152,12 @@ namespace RestaurantApi.Services
             cierre.EfectivoMesa = efectivoMesa.Sum(x => x.Pago.Monto + x.Pago.MontoPropina);
             cierre.PropinasEfectivo = efectivoMesa.Sum(x => x.Pago.MontoPropina);
             cierre.EfectivoDomicilios = await _ctx.Domicilios.AsNoTracking()
-                .Where(d => d.Estado == "Entregado" && d.MetodoPago == "Efectivo" && !d.PagadoAnticipado
+                .Where(d => d.Estado == "Entregado" && !d.CanalExterno && d.MetodoPago == "Efectivo" && !d.PagadoAnticipado
                             && d.FechaLiquidacion >= desde && d.FechaLiquidacion < hasta)
                 .SumAsync(d => d.Subtotal + d.CostoEnvio);
             cierre.EfectivoEnDomiciliarios = (await _ctx.Domicilios.AsNoTracking()
                     .Include(d => d.Domiciliario)
-                    .Where(d => d.Estado == "Entregado" && d.MetodoPago == "Efectivo" && !d.PagadoAnticipado
+                    .Where(d => d.Estado == "Entregado" && !d.CanalExterno && d.MetodoPago == "Efectivo" && !d.PagadoAnticipado
                                 && d.FechaLiquidacion == null && d.DomiciliarioId != null)
                     .ToListAsync())
                 .GroupBy(d => d.DomiciliarioId!.Value)

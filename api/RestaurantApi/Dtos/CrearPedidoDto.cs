@@ -7,6 +7,9 @@
         /// <summary>Código secreto del QR. Obligatorio en el pedido anónimo del comensal; ahí MesaId se ignora.</summary>
         public string? CodigoMesa { get; set; }
         public Guid? ClaveEnvioQr { get; set; }
+        public string? LlaveVisita { get; set; }
+        public bool DesdeWebPersonal { get; set; }
+        public int? OcupacionEsperadaId { get; set; }
         public List<CrearDetalleDto> Detalles { get; set; } = new();
     }
 

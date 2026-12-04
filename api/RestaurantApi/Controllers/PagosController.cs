@@ -86,6 +86,10 @@ namespace RestaurantApi.Controllers
                 .OrderBy(p => p.Fecha)
                 .ToListAsync();
 
+            if (mesasDelCobro.Count == 1 && pedidos.Any(p => p.MesaId != mesasDelCobro[0]) ||
+                dto.MesaEsperadaId is int esperada && pedidos.Any(p => p.MesaId != esperada))
+                return Conflict(new { message = "La cuenta cambió de mesa. Abre la mesa nueva para confirmar el cobro." });
+
             var encontrados = pedidos.SelectMany(p => p.Detalles).Count(d => detalleIds.Contains(d.Id));
             if (pedidos.Count != pedidoIds.Count || encontrados != detalleIds.Count)
                 return NotFound(new { message = "Alguno de los platos o pedidos ya no existe" });
@@ -196,7 +200,7 @@ namespace RestaurantApi.Controllers
                 d.Cantidad -= cantidad;
                 var parte = new PedidoDetalle
                 {
-                    PedidoId = d.PedidoId, PlatilloId = d.PlatilloId, Cantidad = cantidad, Nota = d.Nota,
+                    PedidoId = d.PedidoId, PlatilloId = d.PlatilloId, Cantidad = cantidad, Nota = d.Nota, AdicionesJson = d.AdicionesJson,
                     Estado = d.Estado, PrecioUnitario = Cuentas.Precio(d), Platillo = d.Platillo
                 };
                 pedidos.Single(p => p.Id == d.PedidoId).Detalles.Add(parte);
@@ -219,6 +223,7 @@ namespace RestaurantApi.Controllers
 
             var factura = new Factura
             {
+                MesaNumeroEmision = primerPedido.Mesa?.Numero,
                 PagoId = registros[0].Id,
                 Subtotal = consumo,
                 Propina = dto.Propina,
@@ -298,6 +303,9 @@ namespace RestaurantApi.Controllers
 
             if (pedido == null)
                 return NotFound("Pedido no encontrado");
+
+            if (pedido.MesaId != mesaDelPago)
+                return Conflict(new { message = "La cuenta cambió de mesa. Recarga antes de cobrar." });
 
             if (await _context.Pagos.AnyAsync(p => p.PedidoId == pedido.Id))
                 return Conflict(new { message = $"El pedido {pedido.Id} ya fue pagado" });

@@ -39,6 +39,10 @@ namespace RestaurantApi
                 var cambioEstado = e.State == EntityState.Modified && e.Properties.Any(p => p.Metadata.Name == "Estado" && p.IsModified);
                 switch (e.Entity)
                 {
+                    case TrasladoMesa traslado:
+                        MesasTocadas.Add(traslado.MesaOrigenId);
+                        MesasTocadas.Add(traslado.MesaDestinoId);
+                        break;
                     case Pedido p:
                         MesasTocadas.Add(p.MesaId);
                         if (cambioEstado && p.Estado is EstadoPedido.Listo or EstadoPedido.Cancelado) MesasConAviso.Add(p.MesaId);
@@ -91,6 +95,7 @@ namespace RestaurantApi
         public DbSet<SolicitudCuenta> SolicitudesCuenta { get; set; }
         public DbSet<PagoAvisado> PagosAvisados { get; set; }
         public DbSet<CierreCaja> CierresCaja { get; set; }
+        public DbSet<TrasladoMesa> TrasladosMesa { get; set; }
         public DbSet<Ocupacion> Ocupaciones { get; set; }
         public DbSet<LlamadaMesero> LlamadasMesero { get; set; }
         public DbSet<SuscripcionPush> SuscripcionesPush { get; set; }
@@ -102,6 +107,7 @@ namespace RestaurantApi
         // Domicilios
         public DbSet<Cliente> Clientes { get; set; }
         public DbSet<Direccion> Direcciones { get; set; }
+        public DbSet<CanalDomicilio> CanalesDomicilio { get; set; }
         public DbSet<Domicilio> Domicilios { get; set; }
         public DbSet<DomicilioDetalle> DomicilioDetalles { get; set; }
 
@@ -347,6 +353,17 @@ namespace RestaurantApi
                 entity.HasIndex(e => e.Ciudad)
                     .HasDatabaseName("idx_ciudad");
             });
+
+            modelBuilder.Entity<TrasladoMesa>().Property(t => t.Clave).HasConversion<string>().HasMaxLength(36);
+            modelBuilder.Entity<TrasladoMesa>().HasIndex(t => new { t.UsuarioId, t.Clave }).IsUnique();
+            modelBuilder.Entity<CanalDomicilio>().HasIndex(c => c.Nombre).IsUnique();
+            modelBuilder.Entity<CanalDomicilio>().Property(c => c.Nombre).HasMaxLength(80);
+            modelBuilder.Entity<Pedido>().Property(p => p.CostoInsumos).HasPrecision(12, 2);
+            modelBuilder.Entity<Domicilio>().Property(d => d.CostoInsumos).HasPrecision(12, 2);
+            modelBuilder.Entity<Domicilio>().Property(d => d.CostoEntrega).HasPrecision(12, 2);
+            modelBuilder.Entity<Domicilio>().Property(d => d.CostoEmpaque).HasPrecision(12, 2);
+            modelBuilder.Entity<Domicilio>().Property(d => d.Comision).HasPrecision(12, 2);
+            modelBuilder.Entity<Domicilio>().Property(d => d.MontoLiquidado).HasPrecision(12, 2);
 
             // Domicilio
             modelBuilder.Entity<Domicilio>(entity =>

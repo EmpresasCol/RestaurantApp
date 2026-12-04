@@ -26,6 +26,7 @@ namespace RestaurantApi.Dtos
     /// </summary>
     public class CrearCobroDto
     {
+        public int? MesaEsperadaId { get; set; }
         public List<int> PedidoIds { get; set; } = new();
         public List<LineaCobroDto> Lineas { get; set; } = new();
         public List<PagoCobroDto> Pagos { get; set; } = new();

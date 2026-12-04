@@ -58,8 +58,14 @@ test('el pedido que editó el mesero se resalta', () => {
   expect(screen.getByText(/El mesero cambió este pedido/)).toBeInTheDocument();
 });
 
-test('la cocina del restaurante no consulta ni muestra domicilios', () => {
+test('la cocina distingue el domicilio y prepara la comanda de su canal', async () => {
+  domiciliosApi.getDomiciliosActivos.mockResolvedValue([{
+    id: 4, canalNombre: 'Rappi', estado: 'EnPreparacion', fechaPedido: new Date().toISOString(),
+    detalles: [{id: 11, platilloNombre: 'Chicha', cantidad: 2, nota: 'Con Oreo'}]
+  }]);
   render(<CocinaView pedidos={[]} onActualizarPedidos={jest.fn()} />);
-  expect(domiciliosApi.getDomiciliosActivos).not.toHaveBeenCalled();
-  expect(screen.queryByRole('button', { name: /orden 4/ })).not.toBeInTheDocument();
+  expect(await screen.findByText('Rappi')).toBeInTheDocument();
+  expect(screen.getByText('Con Oreo')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Empezar a preparar la orden 4' }));
+  await waitFor(() => expect(domiciliosApi.prepararDomicilio).toHaveBeenCalledWith(4));
 });

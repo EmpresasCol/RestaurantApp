@@ -22,7 +22,7 @@ export function useAuth() {
 
 // Roles permitidos en la web. Mesero está bloqueado: usa la app móvil.
 export const rolesDe = (u) => [...new Set([].concat(u?.roles ?? u?.role ?? u?.rol ?? []).map((r) => String(r).toLowerCase()))];
-const ROLES_WEB_PERMITIDOS = ['administrador', 'caja', 'cocina'];
+const ROLES_WEB_PERMITIDOS = ['administrador', 'caja', 'cocina', 'mesero'];
 
 // El QR trae ?m=<código secreto de la mesa>. El número lo da la API a partir del código,
 // así el comensal no puede cambiar el enlace para pedir a nombre de otra mesa.
@@ -83,13 +83,6 @@ export function AuthProvider({ children }) {
       const response = await api.login(username, password);
       const roles = rolesDe(leerToken(response.token));
       const rol = roles.includes('administrador') ? 'administrador' : roles.find((r) => ROLES_WEB_PERMITIDOS.includes(r));
-
-      // Bloquear meseros: deben usar la aplicación móvil
-      if (!rol && roles.includes('mesero')) {
-        throw new Error(
-          'Los meseros deben usar la aplicación móvil. Por favor, descarga la app en tu dispositivo móvil.'
-        );
-      }
 
       if (!ROLES_WEB_PERMITIDOS.includes(rol)) {
         throw new Error('No tienes permisos para acceder al sistema web');

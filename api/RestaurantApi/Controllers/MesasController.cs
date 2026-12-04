@@ -62,6 +62,85 @@ namespace RestaurantApi.Controllers
             return dtos;
         }
 
+        [HttpGet("operacion")]
+        [Authorize(Roles = "Administrador,Mesero,Caja")]
+        public async Task<ActionResult<List<MesaOperativa>>> Operacion()
+        {
+            var mesas = await _context.Mesas.AsNoTracking().OrderBy(m => m.Numero).ToListAsync();
+            var visitas = await _context.Ocupaciones.AsNoTracking().Where(o => o.Abierta == true).ToDictionaryAsync(o => o.MesaId);
+            var pedidos = await _context.Pedidos.AsNoTracking().Include(p => p.Detalles).ThenInclude(d => d.Platillo)
+                .Where(p => p.Estado != EstadoPedido.Cancelado && p.Estado != EstadoPedido.Pagado).ToListAsync();
+            var porMesa = pedidos.ToLookup(p => p.MesaId);
+            return mesas.Select(m => new MesaOperativa(m.Id, m.Numero, m.Estado.ToString(), visitas.GetValueOrDefault(m.Id)?.Id,
+                porMesa[m.Id].Select(p => new PedidoMesaOperativo(p.Id, p.Estado.ToString(), Cuentas.ConsumoPorCobrar(p))).ToList())).ToList();
+        }
+
+        [HttpPost("{id:int}/traslados")]
+        [Authorize(Roles = "Administrador,Mesero")]
+        public async Task<IActionResult> Trasladar(int id, TrasladarMesaDto dto)
+        {
+            var usuario = QproClaims.IdUsuario(HttpContext?.User);
+            if (usuario == null) return Forbid();
+            if (id == dto.DestinoId || dto.DestinoId <= 0 || dto.Clave == Guid.Empty)
+                return BadRequest(new { message = "Elige una mesa distinta para el traslado." });
+
+            await using var tx = await Ocupaciones.BloquearMesasAsync(_context, id, dto.DestinoId);
+            var previo = await _context.TrasladosMesa.FirstOrDefaultAsync(t => t.Clave == dto.Clave && t.UsuarioId == usuario);
+            if (previo != null)
+            {
+                if (previo.MesaOrigenId != id || previo.MesaDestinoId != dto.DestinoId || previo.OcupacionId != dto.OcupacionId)
+                    return Conflict(new { message = "La clave de traslado ya se usó en otra operación." });
+                return Ok(previo);
+            }
+
+            var origen = await _context.Mesas.FindAsync(id);
+            var destino = await _context.Mesas.FindAsync(dto.DestinoId);
+            if (origen == null || destino == null) return NotFound(new { message = "Una de las mesas ya no existe." });
+            var visita = await Ocupaciones.AbiertaAsync(_context, id);
+            if (visita == null || visita.Id != dto.OcupacionId)
+                return Conflict(new { message = "La visita original se cerró o cambió de mesa." });
+
+            var destinoOcupado = destino.Estado != EstadoMesa.Disponible ||
+                await _context.Ocupaciones.AnyAsync(o => o.MesaId == destino.Id && o.Abierta == true) ||
+                await _context.Pedidos.AnyAsync(p => p.MesaId == destino.Id && p.Estado != EstadoPedido.Pagado && p.Estado != EstadoPedido.Cancelado) ||
+                await _context.SolicitudesCuenta.AnyAsync(s => s.MesaId == destino.Id && s.Estado == SolicitudCuenta.Pendiente) ||
+                await _context.LlamadasMesero.AnyAsync(l => l.MesaId == destino.Id && l.Activa == true);
+            if (destinoOcupado) return Conflict(new { message = "La mesa de destino ya no está libre." });
+
+            var pedidos = await _context.Pedidos.Where(p => p.OcupacionId == visita.Id &&
+                p.Estado != EstadoPedido.Cancelado && p.Estado != EstadoPedido.Pagado).ToListAsync();
+            if (pedidos.Count == 0) return Conflict(new { message = "Esta visita ya no tiene pedidos activos." });
+            var solicitudes = await _context.SolicitudesCuenta.Where(s => s.MesaId == id && s.Estado == SolicitudCuenta.Pendiente).ToListAsync();
+            foreach (var solicitud in solicitudes) solicitud.MesaId = destino.Id;
+            var llamadas = await _context.LlamadasMesero.Where(l => l.MesaId == id && l.Activa == true &&
+                (l.OcupacionId == visita.Id || l.OcupacionId == null)).ToListAsync();
+            foreach (var llamada in llamadas)
+            {
+                llamada.OcupacionId = visita.Id;
+                llamada.MesaId = destino.Id;
+            }
+
+            foreach (var pedido in pedidos)
+            {
+                pedido.MesaOrigenEnvioId ??= id;
+                pedido.MesaId = destino.Id;
+            }
+            visita.MesaId = destino.Id;
+            destino.Estado = solicitudes.Count > 0 || origen.Estado == EstadoMesa.EsperandoPago
+                ? EstadoMesa.EsperandoPago : EstadoMesa.Ocupada;
+            origen.Estado = EstadoMesa.Disponible;
+
+            var registro = new TrasladoMesa
+            {
+                Clave = dto.Clave, OcupacionId = visita.Id, MesaOrigenId = id, MesaDestinoId = destino.Id,
+                Fecha = DateTime.UtcNow, UsuarioId = usuario.Value
+            };
+            _context.TrasladosMesa.Add(registro);
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+            return Ok(registro);
+        }
+
         /// <summary>Lo único que el comensal sabe de su mesa: el número, a partir del código de su QR.</summary>
         [HttpGet("qr/{codigo}")]
         [AllowAnonymous]

@@ -130,6 +130,21 @@ namespace RestaurantApi.Controllers
         }
 
         // GET: api/reportes/ventas?desde=2026-10-01&hasta=2026-10-31
+        [HttpGet("operacion")]
+        [Authorize(Roles = "Administrador")]
+        public async Task<ActionResult<List<FilaOperacion>>> Operacion([FromQuery] FiltroOperacion filtro)
+        {
+            var hoy = HoraLocal.AhoraColombia().Date;
+            var desde = (filtro.Desde ?? hoy).Date;
+            var hasta = (filtro.Hasta ?? hoy).Date;
+            if (hasta < desde || (hasta - desde).TotalDays >= ReportesVentas.MaximoDias)
+                return BadRequest(new { message = "Elige un rango válido de hasta 366 días." });
+            if (filtro.Fecha is not (null or "Creacion" or "Salida" or "Cobro" or "Liquidacion") ||
+                filtro.Tipo is not (null or "Mesa" or "Domicilio"))
+                return BadRequest(new { message = "Revisa el tipo de pedido y el criterio de fecha." });
+            return await new ReporteOperacion(_context).Consultar(filtro, HoraLocal.AUtc(desde), HoraLocal.AUtc(hasta.AddDays(1)));
+        }
+
         [HttpGet("ventas")]
         [Authorize(Roles = "Administrador")]
         public async Task<ActionResult<ReporteVentasDto>> Ventas([FromQuery] DateTime? desde = null, [FromQuery] DateTime? hasta = null)

@@ -193,6 +193,7 @@ export default function CobroPanel({ cuenta, fiscal, onCerrar, onCobrado, mostra
     setEnviando(true);
     try {
       const res = await api.cobrarCuenta({
+        mesaEsperadaId: mesaId,
         ...(modo === 'consumo'
           ? { lineas: Object.entries(elegidos).filter(([, n]) => n > 0).map(([detalleId, cantidad]) => ({ detalleId: Number(detalleId), cantidad })) }
           : { pedidoIds: elegidosPedidos.map((p) => p.id) }),

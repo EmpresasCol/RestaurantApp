@@ -51,13 +51,14 @@ describe('Login web', () => {
     expect(ref.current.usuario.rol).toBe('administrador');
   });
 
-  test('un mesero es rechazado en la web', async () => {
+  test('un mesero inicia sesión para tomar pedidos por web', async () => {
     api.login.mockResolvedValue(respuestaLoginApi('Mesero'));
     const { ref } = renderConAuth();
     await waitFor(() => expect(ref.current.cargando).toBe(false));
 
-    await expect(ref.current.login({ username: 'juan', password: '123' })).rejects.toThrow(/aplicación móvil/);
-    expect(ref.current.estaAutenticado).toBe(false);
+    await act(() => ref.current.login({ username: 'juan', password: '123' }));
+    expect(ref.current.estaAutenticado).toBe(true);
+    expect(ref.current.usuario.roles).toContain('mesero');
   });
 
   test('un domiciliario es rechazado en la web', async () => {

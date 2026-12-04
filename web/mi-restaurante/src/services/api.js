@@ -232,8 +232,8 @@ export const createPedido = (mesaId, items) => enviarPedido({ mesaId, detalles: 
 /** Pedido del comensal: la mesa va por el código secreto de su QR; la API ignora cualquier Id. */
 // Va sin el JWT aunque haya una sesión de personal en este navegador: con sesión la API lo trata
 // como pedido del personal (busca la mesa por Id) y no entrega la llave de seguimiento.
-export const createPedidoQR = (codigoMesa, items, claveEnvioQr) => enviarPedido(
-  { codigoMesa, detalles: detallesPedido(items), ...(claveEnvioQr && { claveEnvioQr }) },
+export const createPedidoQR = (codigoMesa, items, claveEnvioQr, llaveVisita) => enviarPedido(
+  { codigoMesa, detalles: detallesPedido(items), ...(claveEnvioQr && { claveEnvioQr }), ...(llaveVisita && { llaveVisita }) },
   (url, opciones) => fetch(url, { ...opciones, headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '69420' } })
 );
 
@@ -598,4 +598,22 @@ export const deleteUsuario = async (id) => {
   const response = await fetchWithHeaders(`${API_URL}/usuarios/${id}`, { method: 'DELETE' });
   if (!response.ok) throw await errorDe(response, 'No se pudo eliminar el usuario');
   return { success: true };
+};
+
+const operacion = async (ruta, respaldo, opciones) => {
+  const r = await fetchWithHeaders(`${API_URL}${ruta}`, opciones);
+  if (!r.ok) throw await errorDe(r, respaldo);
+  return r.status === 204 ? null : r.json();
+};
+
+export const getMesasOperacion = () => operacion('/mesas/operacion', 'No se pudieron cargar las mesas');
+export const trasladarMesa = (origen, datos) => operacion(`/mesas/${origen}/traslados`, 'No se pudo trasladar la mesa', {
+  method: 'POST', body: JSON.stringify(datos)
+});
+export const createPedidoPersonal = (mesa, items, claveEnvioQr) => enviarPedido({
+  mesaId: mesa.id, ocupacionEsperadaId: mesa.ocupacionId, desdeWebPersonal: true, claveEnvioQr, detalles: detallesPedido(items)
+});
+export const getReporteOperacion = (filtros, signal) => {
+  const params = new URLSearchParams(Object.entries(filtros).filter(([,valor]) => valor !== ''));
+  return operacion(`/reportes/operacion?${params}`, 'No se pudo cargar el reporte', { signal });
 };

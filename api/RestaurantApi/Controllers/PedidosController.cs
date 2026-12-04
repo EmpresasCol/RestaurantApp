@@ -96,7 +96,10 @@ namespace RestaurantApi.Controllers
                     return BadRequest($"Mesa {crearPedido.MesaId} no existe");
             }
 
-            var claveEnvio = usuarioSesion == null ? crearPedido.ClaveEnvioQr?.ToString() : null;
+            var personalWeb = usuarioSesion != null && crearPedido.DesdeWebPersonal;
+            if (usuarioSesion != null && !(User.IsInRole("Mesero") || User.IsInRole("Caja") || User.IsInRole("Administrador")))
+                return Forbid();
+            var claveEnvio = crearPedido.ClaveEnvioQr?.ToString();
             // Validar y guardar bajo el candado de la mesa. Un reintento recibe el pedido original.
             await using var tx = await Ocupaciones.BloquearMesaAsync(_context, mesa.Id);
             await _context.Entry(mesa).ReloadAsync();
@@ -105,11 +108,12 @@ namespace RestaurantApi.Controllers
             if (claveEnvio != null)
             {
                 var previo = await ParaMostrar(_context.Pedidos
-                    .Where(p => p.MesaId == mesa.Id && p.ClaveEnvioQr == claveEnvio)).FirstOrDefaultAsync();
+                    .Where(p => (p.MesaOrigenEnvioId ?? p.MesaId) == mesa.Id && p.ClaveEnvioQr == claveEnvio &&
+                        (usuarioSesion == null ? p.OrigenPedido == null || p.OrigenPedido == "QR" : p.UsuarioId == usuarioSesion))).FirstOrDefaultAsync();
                 if (previo != null)
                 {
                     var respuesta = MapearPedidoADto(previo);
-                    respuesta.Seguimiento = await _context.Ocupaciones
+                    if (usuarioSesion == null) respuesta.Seguimiento = await _context.Ocupaciones
                         .Where(o => o.Id == previo.OcupacionId && o.Abierta == true)
                         .Select(o => o.Token).FirstOrDefaultAsync();
                     return Ok(respuesta);
@@ -118,6 +122,13 @@ namespace RestaurantApi.Controllers
 
             if (usuarioSesion == null && !(await Personalizacion.ObtenerAsync(_context)).PedidosQR)
                 return BadRequest("Por ahora los pedidos se hacen con el mesero. Toca «Llamar» y te atiende en un momento.");
+
+            var visitaActual = await Ocupaciones.AbiertaAsync(_context, mesa.Id);
+            if (usuarioSesion == null && !string.IsNullOrWhiteSpace(crearPedido.LlaveVisita) &&
+                visitaActual?.Token != crearPedido.LlaveVisita)
+                return Conflict(new { message = "La visita cambió de mesa o se cerró. Escanea el QR de tu mesa actual." });
+            if (personalWeb && crearPedido.OcupacionEsperadaId != visitaActual?.Id)
+                return Conflict(new { message = "La visita de esta mesa cambió. Revisa el destino antes de enviar." });
 
             var lineas = crearPedido.Detalles.Select(d => (d.PlatilloId, d.Cantidad)).ToList();
             var error = ErrorDeForma(lineas.Count, crearPedido.Detalles.Select(d => d.Nota))
@@ -128,7 +139,7 @@ namespace RestaurantApi.Controllers
 
             var detalles = new List<PedidoDetalle>();
             Dictionary<int, Platillo>? catalogo = null;
-            if (usuarioSesion == null)
+            if (usuarioSesion == null || personalWeb)
             {
                 var ids = crearPedido.Detalles.SelectMany(d => (d.Adiciones ?? []).Concat(d.Incluidas ?? []).Append(d.PlatilloId))
                     .Distinct().ToArray();
@@ -176,6 +187,8 @@ namespace RestaurantApi.Controllers
                 MesaId = mesa.Id,
                 OcupacionId = ocupacion.Id,
                 ClaveEnvioQr = claveEnvio,
+                MesaOrigenEnvioId = mesa.Id,
+                OrigenPedido = usuarioSesion == null ? "QR" : personalWeb ? "Web" : "App",
                 UsuarioId = usuarioId,
                 Estado = EstadoPedido.EnProceso,
                 Fecha = DateTime.UtcNow,
@@ -216,6 +229,7 @@ namespace RestaurantApi.Controllers
 
             var cambio = pedido.Estado != estadoEnum;
             pedido.Estado = estadoEnum;
+            if (estadoEnum == EstadoPedido.Entregado) pedido.FechaEntrega ??= DateTime.UtcNow;
             await ActualizarMesaAsync(pedido);
             await _context.SaveChangesAsync();
             await tx!.CommitAsync();
@@ -366,6 +380,7 @@ namespace RestaurantApi.Controllers
                 if (rechazo != null)
                     return rechazo;
                 pedido.Estado = nuevoEstado;
+                    if (nuevoEstado == EstadoPedido.Entregado) pedido.FechaEntrega ??= DateTime.UtcNow;
             }
 
             var detalles = actualizarDto.Detalles ?? new List<ActualizarPedidoDetalleDto>();
@@ -575,8 +590,15 @@ namespace RestaurantApi.Controllers
         /// <summary>Candado de la mesa del pedido (ver <see cref="Ocupaciones.BloquearMesaAsync"/>); null si el pedido no existe.</summary>
         private async Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction?> BloquearMesaDePedidoAsync(int pedidoId)
         {
-            var mesaId = await _context.Pedidos.Where(p => p.Id == pedidoId).Select(p => (int?)p.MesaId).FirstOrDefaultAsync();
-            return mesaId == null ? null : await Ocupaciones.BloquearMesaAsync(_context, mesaId.Value);
+            var pedido = _context.Pedidos.AsNoTracking().Where(p => p.Id == pedidoId);
+            while (true)
+            {
+                var mesaId = await pedido.Select(p => (int?)p.MesaId).FirstOrDefaultAsync(HttpContext?.RequestAborted ?? default);
+                if (mesaId == null) return null;
+                var tx = await Ocupaciones.BloquearMesaAsync(_context, mesaId.Value);
+                if (await pedido.AnyAsync(p => p.MesaId == mesaId)) return tx;
+                await tx.DisposeAsync();
+            }
         }
 
         private bool EsCajaOAdmin()

@@ -23,7 +23,7 @@ const TITULOS = {
   fiscal: ['Datos fiscales', 'El restaurante como vendedor, el impuesto, las numeraciones de la DIAN y la facturación electrónica.'],
 };
 
-function Facturacion({ esAdmin = false }) {
+function Facturacion({ esAdmin = false, onTrasladar }) {
   const [vista, setVista] = useState('cobrar');
   const [pedidos, setPedidos] = useState([]);
   const [domicilios, setDomicilios] = useState([]);
@@ -173,7 +173,7 @@ function Facturacion({ esAdmin = false }) {
           <TableroMesas
             mesas={salon.mesas} cuentas={cuentas} llamadas={salon.llamadas}
             cargando={salon.cargando} error={salon.error} onReintentar={recargarTodo}
-            onCobrar={setMesaEnCobro} onCambio={recargarTodo} mostrar={mostrar}
+            onCobrar={setMesaEnCobro} onTrasladar={onTrasladar} onCambio={recargarTodo} mostrar={mostrar}
           />
         )}
         {vista === 'facturas' && <FacturasDia fecha={fecha} onFecha={setFecha} version={version} mostrar={mostrar} fiscal={fiscal} onCambio={cargar} />}

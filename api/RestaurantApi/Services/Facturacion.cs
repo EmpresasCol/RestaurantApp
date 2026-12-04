@@ -308,7 +308,7 @@ namespace RestaurantApi.Services
                     platos = suyos.Select(p => pedidos.GetValueOrDefault(p.PedidoId)).OfType<Pedido>()
                         .DistinctBy(p => p.Id).SelectMany(p => p.Detalles).ToList();
 
-                dto.MesaNumero = platos.Select(d => d.Pedido?.Mesa?.Numero).FirstOrDefault(n => n != null)
+                dto.MesaNumero = f.MesaNumeroEmision ?? platos.Select(d => d.Pedido?.Mesa?.Numero).FirstOrDefault(n => n != null)
                                  ?? suyos.Select(p => pedidos.GetValueOrDefault(p.PedidoId)?.Mesa?.Numero).FirstOrDefault(n => n != null);
                 dto.MetodoPago = string.Join(" + ", suyos.Select(p => p.MetodoPago.ToString()).Distinct());
                 dto.Pagos = suyos.Select(p => new FacturaPagoDto { MetodoPago = p.MetodoPago.ToString(), Monto = p.Monto + p.MontoPropina }).ToList();
