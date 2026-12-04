@@ -97,6 +97,7 @@ class ItemPedido {
     this.nota,
     this.estado = 'Pendiente',
     this.pagado = false,
+    this.personalizado = false,
   });
 
   final int? id;
@@ -109,6 +110,7 @@ class ItemPedido {
   final String estado;
   /// Ya se cobró en una cuenta dividida.
   final bool pagado;
+  final bool personalizado;
 
   double get subtotal => precio * cantidad;
 
@@ -121,5 +123,6 @@ class ItemPedido {
         nota: json['nota'],
         estado: json['estado'] ?? 'Pendiente',
         pagado: json['pagado'] == true,
+        personalizado: json['personalizado'] == true,
       );
 }

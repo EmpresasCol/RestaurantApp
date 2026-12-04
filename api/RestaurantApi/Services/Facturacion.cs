@@ -315,7 +315,7 @@ namespace RestaurantApi.Services
                 dto.PedidoIds = platos.Select(d => d.PedidoId).Distinct().OrderBy(x => x).ToList();
                 // El mismo plato al mismo precio en varios pedidos va en una sola línea.
                 dto.Items = platos
-                    .GroupBy(d => new { d.PlatilloId, Precio = Cuentas.Precio(d) })
+                    .GroupBy(d => new { d.PlatilloId, Precio = Cuentas.Precio(d), d.AdicionesJson })
                     .Select(g => new FacturaItemDto
                     {
                         Nombre = g.First().Platillo?.Nombre ?? "Plato",

@@ -142,7 +142,7 @@ namespace RestaurantApi.Controllers
                     Estado = p.Estado,
                     Detalles = p.Detalles.OrderBy(d => d.Id).Select(d => new PedidoDetalle
                     {
-                        Cantidad = d.Cantidad, Nota = d.Nota, Estado = d.Estado, PrecioUnitario = d.PrecioUnitario, FacturaId = d.FacturaId,
+                        Cantidad = d.Cantidad, Nota = d.Nota, AdicionesJson = d.AdicionesJson, Estado = d.Estado, PrecioUnitario = d.PrecioUnitario, FacturaId = d.FacturaId,
                         Platillo = new Platillo { Nombre = d.Platillo!.Nombre, Precio = d.Platillo.Precio }
                     }).ToList()
                 })
@@ -175,7 +175,7 @@ namespace RestaurantApi.Controllers
                     {
                         Nombre = d.Platillo?.Nombre ?? "Plato",
                         Cantidad = d.Cantidad,
-                        Nota = string.IsNullOrWhiteSpace(d.Nota) ? null : d.Nota,
+                        Nota = AdicionPedido.Describir(d),
                         Precio = Cuentas.Precio(d),
                         Pagado = d.FacturaId != null || p.Estado == EstadoPedido.Pagado
                     }).ToList()

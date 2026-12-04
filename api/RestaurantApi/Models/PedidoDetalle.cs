@@ -15,6 +15,7 @@ namespace RestaurantApi.Models
         public int PlatilloId { get; set; }
         public int Cantidad { get; set; }
         public string? Nota { get; set; }  
+        public string? AdicionesJson { get; set; }
         public EstadoDetalle Estado { get; set; }
         /// <summary>Precio de la carta cuando se pidió el plato; lo fija el contexto al guardar.</summary>
         public decimal? PrecioUnitario { get; set; }

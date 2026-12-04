@@ -20,6 +20,7 @@ namespace RestaurantApi.Models
         public DateTime? FechaEdicion { get; set; }
         /// <summary>Visita de la mesa a la que pertenece; null en los pedidos anteriores a las ocupaciones.</summary>
         public int? OcupacionId { get; set; }
+        public string? ClaveEnvioQr { get; set; }
 
         // Relaciones de navegación
         public Mesa? Mesa { get; set; }

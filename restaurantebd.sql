@@ -56,9 +56,11 @@ CREATE TABLE Pedidos (
     FechaEdicion DATETIME NULL,
     OcupacionId INT NULL,
     FOREIGN KEY (MesaId) REFERENCES Mesas(Id) ON DELETE RESTRICT,
+    ClaveEnvioQr VARCHAR(36) NULL,
     FOREIGN KEY (UsuarioId) REFERENCES Usuarios(Id) ON DELETE RESTRICT,
     INDEX idx_estado (Estado),
-    INDEX idx_pedidos_ocupacion (OcupacionId)
+    INDEX idx_pedidos_ocupacion (OcupacionId),
+    UNIQUE INDEX idx_pedido_envio_qr (MesaId, ClaveEnvioQr)
 ) ENGINE=InnoDB;
 
 CREATE TABLE PedidoDetalles (
@@ -68,6 +70,7 @@ CREATE TABLE PedidoDetalles (
     Cantidad INT NOT NULL,
     Nota TEXT,
     Estado ENUM('Pendiente','EnPreparacion','Listo','Cancelado') DEFAULT 'Pendiente',
+    AdicionesJson TEXT NULL,
     PrecioUnitario DECIMAL(10,2) NULL,
     FacturaId INT NULL,
     INDEX idx_detalles_factura (FacturaId),

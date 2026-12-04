@@ -116,6 +116,7 @@ function AppContent() {
   const [vistaActual, setVistaActual] = useState('menu');
   const [pedidos, setPedidos] = useState([]);
   const [platillos, setPlatillos] = useState([]);
+  const [errorCarta, setErrorCarta] = useState(false);
   const [cargandoPlatillos, setCargandoPlatillos] = useState(true);
 
   // El QR trae el código secreto de la mesa; la API responde a qué número corresponde.
@@ -169,9 +170,10 @@ function AppContent() {
   const cargarPlatillos = async () => {
     try {
       setPlatillos(await api.getPlatillos());
+      setErrorCarta(false);
     } catch (error) {
       console.error('Error al cargar platillos:', error);
-      setPlatillos([]);
+      setErrorCarta(true);
     } finally {
       setCargandoPlatillos(false);
     }
@@ -207,6 +209,7 @@ function AppContent() {
     <MenuQR
       platillos={platillos}
       cargando={cargandoPlatillos}
+      errorCarta={errorCarta}
       mesaId={mesaQR.estado === 'lista' ? codigoMesa : null}
       numeroMesa={mesaQR.numero}
       aviso={AVISOS_QR[mesaQR.estado]}

@@ -210,7 +210,8 @@ export const getPedidosActivos = async () => {
 const detallesPedido = (items) => items.map((item) => ({
   platilloId: item.id,
   cantidad: item.cantidad,
-  nota: item.nota || item.notas || ''
+  nota: item.nota || item.notas || '',
+  ...(item.adiciones && { adiciones: item.adiciones, incluidas: item.incluidas, precioEsperado: item.precio })
 }));
 
 const enviarPedido = async (cuerpo, pedir = fetchWithHeaders) => {
@@ -231,8 +232,8 @@ export const createPedido = (mesaId, items) => enviarPedido({ mesaId, detalles: 
 /** Pedido del comensal: la mesa va por el código secreto de su QR; la API ignora cualquier Id. */
 // Va sin el JWT aunque haya una sesión de personal en este navegador: con sesión la API lo trata
 // como pedido del personal (busca la mesa por Id) y no entrega la llave de seguimiento.
-export const createPedidoQR = (codigoMesa, items) => enviarPedido(
-  { codigoMesa, detalles: detallesPedido(items) },
+export const createPedidoQR = (codigoMesa, items, claveEnvioQr) => enviarPedido(
+  { codigoMesa, detalles: detallesPedido(items), ...(claveEnvioQr && { claveEnvioQr }) },
   (url, opciones) => fetch(url, { ...opciones, headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '69420' } })
 );
 

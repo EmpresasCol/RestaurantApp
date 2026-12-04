@@ -10,7 +10,7 @@ Perfil del primer cliente, transcrito de las cuatro cartas y el logo entregados 
 - 13 mesas, numeradas del 1 al 13, cada una con un código QR aleatorio.
 - Propina sugerida del 5 %, voluntaria y sin seleccionar por defecto.
 - Pagos: efectivo y QR, también combinables en una cuenta.
-- 131 opciones con precio: tamaños, productos y adicionales de ambas cartas. `carta.json` conserva la imagen de origen de cada opción. Cada tamaño es un producto independiente para que el precio llegue sin ambigüedad a cocina, caja y la app.
+- 131 opciones con precio: tamaños, productos y adicionales de ambas cartas. `carta.json` conserva la imagen de origen de cada opción. El menú QR agrupa tamaños en una sola ficha. El pedido conserva el ID de la variante y registra las adiciones y el precio de la preparación.
 - Las descripciones solo reproducen ingredientes expresos de la carta. Los campos sin descripción permanecen vacíos. El único texto nuevo es la bienvenida autorizada.
 - Las fotos de seis bebidas se muestran como encuadres de la carta original. Los demás productos no tienen fotos inventadas. Las cuatro imágenes completas están disponibles en «Ver las cartas originales».
 - Sin inventario, recetas, proveedores, ventas ni clientes ficticios. No se conoce el inventario real ni las cantidades de cada receta, por lo que no se cargaron.
@@ -45,7 +45,9 @@ En este equipo la base estaba vacía (cero pedidos y cero productos). Se cargó 
 
 Los cinco PNG de `web/mi-restaurante/public/marca/` son copias de los archivos aportados; no se generaron logos ni fotografías. `scripts/generar-contornos-logo.mjs` deriva los contornos de los píxeles del logo sin modificar el PNG. Se ejecuta con Node si cambia el archivo fuente.
 
-Al abrir el menú por QR se reproduce una entrada de 5600 ms: trazado, relleno, pausa y salida. No se repite durante la navegación dentro del menú. «Pausar» congela el tiempo y «Repetir» vuelve al comienzo. Se suspende al ocultar la página o salir de pantalla. Con reducción de movimiento se muestra el logo estático 600 ms. Si el PNG falla, permanecen sus contornos legibles y la carta se abre igualmente.
+Al abrir el menú por QR se reproduce una entrada de 4500 ms. Se suspende en segundo plano y termina abriendo la carta automáticamente. Con reducción de movimiento se muestra el logo estático 600 ms. Si el PNG falla, sus contornos permiten mostrar la marca y continuar.
+
+En instalaciones existentes, aplicar `migraciones/2026-12-04_adiciones_pedido.sql` antes de arrancar la API con personalización. La migración agrega columnas opcionales y un índice de idempotencia para reintentos del QR. La base de una instalación nueva ya incluye estos campos.
 
 Se adaptó el mecanismo del TXT al logo real. No se incorporaron The Prompts Factory, su fondo azul ni recursos de su biblioteca privada.
 

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -87,9 +88,6 @@ namespace RestaurantApi.Controllers
                 mesa = await _context.Mesas.FirstOrDefaultAsync(m => m.CodigoQR == codigo);
                 if (mesa == null)
                     return BadRequest("Este código QR ya no es válido. Pide al mesero el código de tu mesa.");
-                // El administrador puede pausar los pedidos por QR (cocina llena, cierre): la carta se sigue viendo.
-                if (!(await Personalizacion.ObtenerAsync(_context)).PedidosQR)
-                    return BadRequest("Por ahora los pedidos se hacen con el mesero. Toca «Llamar» y te atiende en un momento.");
             }
             else
             {
@@ -98,40 +96,90 @@ namespace RestaurantApi.Controllers
                     return BadRequest($"Mesa {crearPedido.MesaId} no existe");
             }
 
+            var claveEnvio = usuarioSesion == null ? crearPedido.ClaveEnvioQr?.ToString() : null;
+            // Validar y guardar bajo el candado de la mesa. Un reintento recibe el pedido original.
+            await using var tx = await Ocupaciones.BloquearMesaAsync(_context, mesa.Id);
+            await _context.Entry(mesa).ReloadAsync();
+            if (usuarioSesion == null && mesa.CodigoQR != crearPedido.CodigoMesa?.Trim())
+                return BadRequest("Este código QR ya no es válido. Pide al mesero el código de tu mesa.");
+            if (claveEnvio != null)
+            {
+                var previo = await ParaMostrar(_context.Pedidos
+                    .Where(p => p.MesaId == mesa.Id && p.ClaveEnvioQr == claveEnvio)).FirstOrDefaultAsync();
+                if (previo != null)
+                {
+                    var respuesta = MapearPedidoADto(previo);
+                    respuesta.Seguimiento = await _context.Ocupaciones
+                        .Where(o => o.Id == previo.OcupacionId && o.Abierta == true)
+                        .Select(o => o.Token).FirstOrDefaultAsync();
+                    return Ok(respuesta);
+                }
+            }
+
+            if (usuarioSesion == null && !(await Personalizacion.ObtenerAsync(_context)).PedidosQR)
+                return BadRequest("Por ahora los pedidos se hacen con el mesero. Toca «Llamar» y te atiende en un momento.");
+
             var lineas = crearPedido.Detalles.Select(d => (d.PlatilloId, d.Cantidad)).ToList();
             var error = ErrorDeForma(lineas.Count, crearPedido.Detalles.Select(d => d.Nota))
                         ?? await ValidarDetallesAsync(lineas);
-            if (error != null)
-                return BadRequest(error);
+            if (error != null) return BadRequest(error);
+            if (crearPedido.Detalles.Any(d => d.Adiciones?.Count > MaximoLineas || d.Incluidas?.Count > 3))
+                return BadRequest("Revisa la cantidad de adiciones del pedido.");
+
+            var detalles = new List<PedidoDetalle>();
+            Dictionary<int, Platillo>? catalogo = null;
+            if (usuarioSesion == null)
+            {
+                var ids = crearPedido.Detalles.SelectMany(d => (d.Adiciones ?? []).Concat(d.Incluidas ?? []).Append(d.PlatilloId))
+                    .Distinct().ToArray();
+                catalogo = await _context.Platillos.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
+            }
+
+            foreach (var entrada in crearPedido.Detalles)
+            {
+                var detalle = new PedidoDetalle
+                {
+                    PlatilloId = entrada.PlatilloId,
+                    Cantidad = entrada.Cantidad,
+                    Nota = entrada.Nota,
+                    Estado = EstadoDetalle.Pendiente
+                };
+
+                if (catalogo != null)
+                {
+                    if (!catalogo.TryGetValue(entrada.PlatilloId, out var plato) || !plato.Activo)
+                        return Conflict(new { message = "Un producto ya no está disponible. Revisa la carta." });
+
+                    var invalida = PersonalizacionCartaQr.Validar(entrada, plato, catalogo, out var opciones);
+                    if (invalida != null) return BadRequest(invalida);
+
+                    var precio = plato.Precio + opciones.Sum(o => o.Precio);
+                    if (entrada.PrecioEsperado is decimal esperado && esperado != precio)
+                        return Conflict(new { message = $"Cambió el precio de {plato.Nombre}. Revisa tu pedido antes de enviarlo." });
+
+                    detalle.PrecioUnitario = precio;
+                    if (opciones.Length > 0)
+                        detalle.AdicionesJson = JsonSerializer.Serialize(opciones);
+                }
+                detalles.Add(detalle);
+            }
+
+            var sinStock = await _inventarioService.VerificarStockPedidoAsync(0, detalles.SelectMany(AdicionPedido.ParaInventario));
+            if (sinStock != null) return BadRequest(sinStock);
 
             var usuarioId = usuarioSesion ?? await ObtenerUsuarioGenericoQR();
-
-            // Con el candado de la mesa: validar insumos, abrir la ocupación, guardar y descontar
-            // son un solo paso frente a otro pedido, al cobro final o a la liberación de la mesa.
-            await using var tx = await Ocupaciones.BloquearMesaAsync(_context, mesa.Id);
-            await _context.Entry(mesa).ReloadAsync();
-            var sinStock = await _inventarioService.VerificarStockPedidoAsync(0, lineas);
-            if (sinStock != null)
-                return BadRequest(sinStock);
-
             var ocupacion = await Ocupaciones.AbrirAsync(_context, mesa);
             await _context.SaveChangesAsync();
 
-            // Pedido y detalles en un solo SaveChanges: o se crea todo o nada.
             var pedido = new Pedido
             {
                 MesaId = mesa.Id,
                 OcupacionId = ocupacion.Id,
+                ClaveEnvioQr = claveEnvio,
                 UsuarioId = usuarioId,
                 Estado = EstadoPedido.EnProceso,
                 Fecha = DateTime.UtcNow,
-                Detalles = crearPedido.Detalles.Select(d => new PedidoDetalle
-                {
-                    PlatilloId = d.PlatilloId,
-                    Cantidad = d.Cantidad,
-                    Nota = d.Nota,
-                    Estado = EstadoDetalle.Pendiente
-                }).ToList()
+                Detalles = detalles
             };
 
             _context.Pedidos.Add(pedido);
@@ -241,33 +289,50 @@ namespace RestaurantApi.Controllers
                 return Conflict(new { message = "La cocina ya empezó este pedido. Agrega los platos nuevos como otro pedido." });
 
             var lineas = dto.Detalles.Select(d => (d.PlatilloId, d.Cantidad)).ToList();
-            // Un platillo que se ocultó después de pedirlo puede seguir en el pedido que se edita.
-            var yaPedidos = pedido.Detalles.Select(d => d.PlatilloId).ToHashSet();
-            var error = ErrorDeForma(lineas.Count, dto.Detalles.Select(d => d.Nota))
-                        ?? await ValidarDetallesAsync(lineas, yaPedidos)
-                        ?? await _inventarioService.VerificarStockPedidoAsync(id, lineas);
-            if (error != null)
-                return BadRequest(error);
+            var previos = pedido.Detalles.OrderBy(d => d.Id).ToList();
+            var yaPedidos = previos.Select(d => d.PlatilloId).ToHashSet();
+            var error = ErrorDeForma(lineas.Count, [])
+                        ?? await ValidarDetallesAsync(lineas, yaPedidos);
+            if (error != null) return BadRequest(error);
 
-            // Los platos que ya estaban conservan el precio con que se pidieron.
-            var preciosPrevios = pedido.Detalles
-                .GroupBy(d => d.PlatilloId)
-                .ToDictionary(g => g.Key, g => g.First().PrecioUnitario);
-
-            _context.PedidoDetalles.RemoveRange(pedido.Detalles);
-            pedido.FechaEdicion = DateTime.UtcNow;
+            var idsUsados = new HashSet<int>();
+            var nuevos = new List<PedidoDetalle>();
             foreach (var detalle in dto.Detalles)
             {
-                _context.PedidoDetalles.Add(new PedidoDetalle
+                var anterior = detalle.DetalleId is int previoId
+                    ? previos.Find(d => d.Id == previoId && d.PlatilloId == detalle.PlatilloId)
+                    : previos.Find(d => d.PlatilloId == detalle.PlatilloId && (AdicionPedido.Describir(d) ?? "") == (detalle.Nota ?? "") &&
+                        (d.AdicionesJson == null || !idsUsados.Contains(d.Id)))
+                    ?? previos.Find(d => d.PlatilloId == detalle.PlatilloId && d.AdicionesJson == null);
+                if (detalle.DetalleId != null && (anterior == null || !idsUsados.Add(anterior.Id)))
+                    return BadRequest("Una línea del pedido cambió. Vuelve a abrir el pedido.");
+                if (anterior?.AdicionesJson != null) idsUsados.Add(anterior.Id);
+                else if (detalle.Nota?.Length > MaximoNota)
+                    return BadRequest($"Cada indicación admite máximo {MaximoNota} caracteres");
+
+                nuevos.Add(new PedidoDetalle
                 {
                     PedidoId = id,
                     PlatilloId = detalle.PlatilloId,
                     Cantidad = detalle.Cantidad,
-                    Nota = detalle.Nota,
+                    Nota = anterior?.AdicionesJson != null ? anterior.Nota : detalle.Nota,
                     Estado = EstadoDetalle.Pendiente,
-                    PrecioUnitario = preciosPrevios.GetValueOrDefault(detalle.PlatilloId)
+                    PrecioUnitario = anterior?.PrecioUnitario,
+                    AdicionesJson = anterior?.AdicionesJson
                 });
             }
+
+            if (previos.Any(d => d.AdicionesJson != null && !idsUsados.Contains(d.Id)
+                && dto.Detalles.Any(n => n.DetalleId == null && n.PlatilloId == d.PlatilloId
+                    && !pedido.Detalles.Any(p => p.PlatilloId == n.PlatilloId && (AdicionPedido.Describir(p) ?? "") == (n.Nota ?? "")))))
+                return Conflict(new { message = "Para corregir las adiciones, retira esa línea y pide el producto de nuevo." });
+
+            var sinStock = await _inventarioService.VerificarStockPedidoAsync(id, nuevos.SelectMany(AdicionPedido.ParaInventario));
+            if (sinStock != null) return BadRequest(sinStock);
+
+            _context.PedidoDetalles.RemoveRange(pedido.Detalles);
+            pedido.FechaEdicion = DateTime.UtcNow;
+            _context.PedidoDetalles.AddRange(nuevos);
 
             await _context.SaveChangesAsync();
             await SincronizarInventarioAsync(id, cancelar: false);
@@ -337,7 +402,8 @@ namespace RestaurantApi.Controllers
                     if (existente != null)
                     {
                         existente.Cantidad = detalleDto.Cantidad;
-                        existente.Nota = detalleDto.Nota;
+                        if (existente.AdicionesJson == null)
+                            existente.Nota = detalleDto.Nota;
                     }
                 }
 
@@ -354,7 +420,7 @@ namespace RestaurantApi.Controllers
                 }
 
                 // Lo que quedará en el pedido tras la edición (los eliminados siguen en la colección hasta guardar).
-                var finales = pedido.Detalles.Where(d => !idsAEliminar.Contains(d.Id)).Select(d => (d.PlatilloId, d.Cantidad)).ToList();
+                var finales = pedido.Detalles.Where(d => !idsAEliminar.Contains(d.Id)).SelectMany(AdicionPedido.ParaInventario).ToList();
                 if (pedido.Estado != EstadoPedido.Cancelado)
                 {
                     var sinStock = await _inventarioService.VerificarStockPedidoAsync(id, finales);
@@ -410,6 +476,7 @@ namespace RestaurantApi.Controllers
         {
             Id = p.Id,
             MesaId = p.MesaId,
+            OcupacionId = p.OcupacionId,
             UsuarioId = p.UsuarioId,
             Estado = p.Estado,
             Fecha = p.Fecha,
@@ -422,6 +489,7 @@ namespace RestaurantApi.Controllers
                 PlatilloId = d.PlatilloId,
                 Cantidad = d.Cantidad,
                 Nota = d.Nota,
+                AdicionesJson = d.AdicionesJson,
                 Estado = d.Estado,
                 PrecioUnitario = d.PrecioUnitario,
                 FacturaId = d.FacturaId,
@@ -575,7 +643,8 @@ namespace RestaurantApi.Controllers
                 PlatilloNombre = d.Platillo?.Nombre ?? "Sin nombre",
                 Cantidad = d.Cantidad,
                 Precio = Cuentas.Precio(d),
-                Nota = d.Nota,
+                Nota = AdicionPedido.Describir(d),
+                Personalizado = d.AdicionesJson != null,
                 Estado = d.Estado.ToString(),
                 Pagado = d.FacturaId != null
             }).ToList()

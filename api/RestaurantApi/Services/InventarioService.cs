@@ -64,7 +64,7 @@ namespace RestaurantApi.Services
 
             var lineas = cancelar || pedido.Estado == EstadoPedido.Cancelado
                 ? new List<(int, int)>()
-                : pedido.Detalles.Select(d => (d.PlatilloId, d.Cantidad)).ToList();
+                : pedido.Detalles.SelectMany(AdicionPedido.ParaInventario).ToList();
 
             return await SincronizarAsync(new Origen("Pedido", pedidoId, pedido.UsuarioId), lineas, exigirDetalles: !cancelar);
         }

@@ -12,15 +12,19 @@ import '../services/realtime.dart';
 
 /// Línea del pedido que arma el mesero antes de enviarlo a cocina.
 class LineaPedido {
-  LineaPedido({required this.platillo, this.cantidad = 1, this.nota = ''});
+  LineaPedido({required this.platillo, this.cantidad = 1, this.nota = '', this.detalleId, this.precioRegistrado, this.personalizado = false});
 
   final Platillo platillo;
+  final int? detalleId;
+  final double? precioRegistrado;
+  final bool personalizado;
   int cantidad;
   String nota;
 
-  double get subtotal => platillo.precio * cantidad;
+  double get subtotal => (precioRegistrado ?? platillo.precio) * cantidad;
 
   Map<String, dynamic> toJson() => {
+        if (detalleId != null) 'detalleId': detalleId,
         'platilloId': platillo.id,
         'cantidad': cantidad,
         'nota': nota.trim().isEmpty ? null : nota.trim(),

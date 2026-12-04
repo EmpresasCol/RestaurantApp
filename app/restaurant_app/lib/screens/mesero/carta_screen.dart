@@ -70,7 +70,14 @@ class _CartaScreenState extends State<CartaScreen> {
   void _precargar(SalonProvider salon) {
     for (final d in widget.editar!.detalles) {
       final platillo = salon.platillo(d.platilloId) ?? Platillo(id: d.platilloId, nombre: d.platilloNombre, precio: d.precio);
-      _lineas.add(LineaPedido(platillo: platillo, cantidad: d.cantidad, nota: d.nota ?? ''));
+      _lineas.add(LineaPedido(
+        platillo: platillo,
+        cantidad: d.cantidad,
+        nota: d.nota ?? '',
+        detalleId: d.id,
+        precioRegistrado: d.precio,
+        personalizado: d.personalizado,
+      ));
     }
   }
 
@@ -87,7 +94,7 @@ class _CartaScreenState extends State<CartaScreen> {
     setState(() {
       final actual = _cantidad(p.id);
       if (nueva > actual) {
-        final linea = _lineas.where((l) => l.platillo.id == p.id && l.nota.isEmpty).firstOrNull;
+        final linea = _lineas.where((l) => l.platillo.id == p.id && l.nota.isEmpty && !l.personalizado).firstOrNull;
         if (linea != null) {
           linea.cantidad += nueva - actual;
         } else {
@@ -433,7 +440,7 @@ class _HojaPedido extends StatelessWidget {
                       const SizedBox(height: 6),
                       InkWell(
                         borderRadius: BorderRadius.circular(8),
-                        onTap: () async {
+                        onTap: l.personalizado ? null : () async {
                           final nota = await _pedirNota(context, l);
                           if (nota != null) onNota(l, nota);
                         },

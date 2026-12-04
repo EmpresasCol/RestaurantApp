@@ -22,6 +22,93 @@ public class SeguridadQrYActivosTests
         Detalles = { new CrearDetalleDto { PlatilloId = TestDb.PlatilloHamburguesaId, Cantidad = 1 } }
     };
 
+    [Fact]
+    public async Task Personaliza_por_linea_con_precio_vigente_y_admite_reintentar_sin_duplicar()
+    {
+        using var ctx = TestDb.Crear();
+        ctx.Platillos.AddRange(
+            new Platillo { Id = 20, Nombre = "Mr. Chocosa · 12 onz", Categoria = "Mr. Chicha", Precio = 13000 },
+            new Platillo { Id = 21, Nombre = "Galleta Oreo · Mr. Chicha", Categoria = "Galletas", Precio = 1500 },
+            new Platillo { Id = 22, Nombre = "Galleta Milo · Mr. Chicha", Categoria = "Galletas", Precio = 1500 });
+        await ctx.SaveChangesAsync();
+
+        var solicitud = new CrearPedidoDto
+        {
+            CodigoMesa = TestDb.CodigoMesaUno,
+            ClaveEnvioQr = Guid.NewGuid(),
+            Detalles =
+            {
+                new() { PlatilloId = 20, Cantidad = 2, Adiciones = [21], PrecioEsperado = 14500 },
+                new() { PlatilloId = 20, Cantidad = 1, Adiciones = [22], PrecioEsperado = 14500 }
+            }
+        };
+
+        var resultado = await Anonimo(ctx).PostPedido(solicitud);
+        var creado = Assert.IsType<PedidoDto>(Assert.IsType<CreatedAtActionResult>(resultado.Result).Value);
+        Assert.Equal(43500, creado.PorCobrar);
+        Assert.Equal(new[] { "Extras: Galleta Oreo", "Extras: Galleta Milo" }, creado.Detalles.Select(d => d.Nota));
+        Assert.All(creado.Detalles, d => Assert.Equal(14500, d.Precio));
+
+        var reintento = await Anonimo(ctx).PostPedido(solicitud);
+        var recuperado = Assert.IsType<PedidoDto>(Assert.IsType<OkObjectResult>(reintento.Result).Value);
+        Assert.Equal(creado.Id, recuperado.Id);
+        Assert.Equal(creado.Seguimiento, recuperado.Seguimiento);
+        Assert.Single(ctx.Pedidos);
+
+        var edicion = new ActualizarPedidoCompletoDto
+        {
+            Detalles = creado.Detalles.Select(d => new CrearDetalleDto
+            {
+                DetalleId = d.Id, PlatilloId = d.PlatilloId, Cantidad = d.Cantidad, Nota = d.Nota
+            }).Reverse().ToList()
+        };
+        var actualizacion = await TestDb.ComoMesero(Anonimo(ctx)).ActualizarPedidoCompleto(creado.Id, edicion);
+        Assert.Equal(43500, Assert.IsType<PedidoDto>(actualizacion.Value).PorCobrar);
+        var detalles = await ctx.PedidoDetalles.ToListAsync();
+        Assert.Equal(2, detalles.Count);
+        Assert.All(detalles, d => Assert.NotNull(d.AdicionesJson));
+    }
+
+    [Fact]
+    public async Task El_qr_valida_adiciones_por_marca_y_precio_antes_de_guardar()
+    {
+        using var ctx = TestDb.Crear();
+        ctx.Platillos.AddRange(
+            new Platillo { Id = 20, Nombre = "Chicha · 9 onz", Categoria = "Tamaños", Precio = 5500 },
+            new Platillo { Id = 21, Nombre = "Galleta Oreo · Mr. Chicha", Categoria = "Galletas", Precio = 1500 },
+            new Platillo { Id = 22, Nombre = "Galleta Oreo · Frecinea", Categoria = "Galletas", Precio = 1500 });
+        await ctx.SaveChangesAsync();
+
+        var linea = new CrearDetalleDto { PlatilloId = 20, Cantidad = 1, Adiciones = [22], PrecioEsperado = 7000 };
+        var solicitud = new CrearPedidoDto { CodigoMesa = TestDb.CodigoMesaUno, Detalles = { linea } };
+        Assert.IsType<BadRequestObjectResult>((await Anonimo(ctx).PostPedido(solicitud)).Result);
+        linea.Adiciones = [21];
+        linea.PrecioEsperado = 5500;
+        Assert.IsType<ConflictObjectResult>((await Anonimo(ctx).PostPedido(solicitud)).Result);
+        Assert.Empty(ctx.Pedidos);
+    }
+
+    [Fact]
+    public async Task Las_elecciones_incluidas_se_guardan_sin_recargo()
+    {
+        using var ctx = TestDb.Crear();
+        ctx.Platillos.AddRange(
+            new Platillo { Id = 20, Nombre = "La de compartir · 32 onz", Categoria = "La de compartir", Precio = 47000 },
+            new Platillo { Id = 21, Nombre = "Galleta Oreo · Frecinea", Categoria = "Galletas", Precio = 1500 },
+            new Platillo { Id = 22, Nombre = "Brownie · Frecinea", Categoria = "Chocolates", Precio = 3000 },
+            new Platillo { Id = 23, Nombre = "Arequipe · Frecinea", Categoria = "Salsas", Precio = 1000 });
+        await ctx.SaveChangesAsync();
+
+        var linea = new CrearDetalleDto { PlatilloId = 20, Cantidad = 1, Incluidas = [21, 22], PrecioEsperado = 47000 };
+        var solicitud = new CrearPedidoDto { CodigoMesa = TestDb.CodigoMesaUno, Detalles = { linea } };
+        Assert.IsType<BadRequestObjectResult>((await Anonimo(ctx).PostPedido(solicitud)).Result);
+        linea.Incluidas.Add(23);
+        var resultado = await Anonimo(ctx).PostPedido(solicitud);
+        var pedido = Assert.IsType<PedidoDto>(Assert.IsType<CreatedAtActionResult>(resultado.Result).Value);
+        Assert.Equal(47000, pedido.PorCobrar);
+        Assert.Contains("Arequipe", Assert.Single(pedido.Detalles).Nota);
+    }
+
     // ==================== QR DE LA MESA ====================
 
     [Fact]

@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import contornos from './logo-contornos.json';
 import './LogoLoader.css';
 
-export const DURACION_LOGO = 5600;
+export const DURACION_LOGO = 4500;
 export const curvaLogo = (v) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, v)));
 
 // Una entrada al menú por visita. El ciclo sigue el reloj activo, nunca el tiempo en segundo plano.
@@ -10,9 +10,6 @@ export default function LogoLoader({ onComplete }) {
   const ref = useRef(null);
   const finalizar = useRef(onComplete);
   finalizar.current = onComplete;
-  const control = useRef({ pausa: false, tiempo: 0, reiniciar: false });
-  const [pausado, setPausado] = useState(false);
-  const [reducido, setReducido] = useState(false);
   const [errorImagen, setErrorImagen] = useState(false);
   const id = useId().replace(/:/g, '');
   const src = `${process.env.PUBLIC_URL || ''}/marca/logo-original.png`;
@@ -27,8 +24,8 @@ export default function LogoLoader({ onComplete }) {
     const preferencia = window.matchMedia('(prefers-reduced-motion: reduce)');
     let raf, ultimo = null, visible = true, lista = false, fallo = false, cancelado = false;
     let reduced = preferencia.matches;
-    setReducido(reduced);
-    const cambiar = () => { reduced = preferencia.matches; setReducido(reduced); ultimo = null; };
+    let tiempo = 0;
+    const cambiar = () => { reduced = preferencia.matches; ultimo = null; };
     const suspender = () => { ultimo = null; };
     const obs = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => { visible = e.isIntersecting; ultimo = null; });
     obs?.observe(nodo);
@@ -45,19 +42,18 @@ export default function LogoLoader({ onComplete }) {
     const limite = setTimeout(() => { if (!lista) fallida(); }, 3000);
     const pintar = (ahora) => {
       if (cancelado) return;
-      const activo = lista && visible && !document.hidden && (!control.current.pausa || reduced);
-      if (control.current.reiniciar) { control.current.tiempo = 0; ultimo = null; control.current.reiniciar = false; }
-      if (activo && ultimo != null) control.current.tiempo += Math.max(0, ahora - ultimo);
+      const activo = lista && visible && !document.hidden;
+      if (activo && ultimo != null) tiempo += Math.max(0, ahora - ultimo);
       ultimo = activo ? ahora : null;
-      const t = control.current.tiempo;
-      const fill = reduced ? 1 : curvaLogo((t - 3100) / 700);
+      const t = tiempo;
+      const fill = reduced ? 1 : curvaLogo((t - 2800) / 650);
       trazos.forEach((p, i) => {
         p.style.strokeDasharray = largos[i];
-        p.style.strokeDashoffset = largos[i] * (1 - (reduced || fallo ? 1 : curvaLogo((t - (i % 5) * 90) / 2650)));
+        p.style.strokeDashoffset = largos[i] * (1 - (reduced || fallo ? 1 : curvaLogo((t - (i % 5) * 90) / 2400)));
       });
       dibujo.style.opacity = fallo ? 1 : 1 - fill;
       relleno.style.opacity = fallo ? 0 : fill;
-      conjunto.style.opacity = reduced ? 1 : 1 - curvaLogo((t - 5000) / 600);
+      conjunto.style.opacity = reduced ? 1 : 1 - curvaLogo((t - 4000) / 500);
       if (lista && t >= (reduced ? 600 : DURACION_LOGO)) { finalizar.current(); return; }
       raf = requestAnimationFrame(pintar);
     };
@@ -83,12 +79,6 @@ export default function LogoLoader({ onComplete }) {
         </g>
       </svg>
       {errorImagen && <span className="sr-only">No se pudo cargar la imagen; se muestra su contorno.</span>}
-      <div className="mf-loader-controls">
-        <button type="button" disabled={reducido} onClick={() => { control.current.pausa = !pausado; setPausado(!pausado); }}>
-          {pausado ? 'Reproducir' : 'Pausar'}
-        </button>
-        <button type="button" disabled={reducido} onClick={() => { control.current.reiniciar = true; control.current.pausa = false; setPausado(false); }}>Repetir</button>
-      </div>
     </section>
   );
 }

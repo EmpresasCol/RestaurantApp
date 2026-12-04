@@ -29,10 +29,9 @@ namespace RestaurantApi.Controllers
         {
             var lineas = await _context.PedidoDetalles.AsNoTracking()
                 .Where(d => d.PedidoId == pedidoId && d.Id != cambio.Id)
-                .Select(d => new { d.PlatilloId, d.Cantidad })
                 .ToListAsync();
-            var finales = lineas.Select(d => (d.PlatilloId, d.Cantidad)).ToList();
-            finales.Add((cambio.PlatilloId, cambio.Cantidad));
+            var finales = lineas.SelectMany(AdicionPedido.ParaInventario).ToList();
+            finales.AddRange(AdicionPedido.ParaInventario(cambio));
             return await _inventario.VerificarStockPedidoAsync(pedidoId, finales);
         }
 
@@ -83,6 +82,7 @@ namespace RestaurantApi.Controllers
             var rechazo = await RechazoSiCerradoAsync(detalle.PedidoId, null);
             if (rechazo != null)
                 return new ActionResult<PedidoDetalle>((ActionResult)rechazo);
+            detalle.AdicionesJson = null;
             var sinStock = await VerificarStockAsync(detalle.PedidoId, detalle);
             if (sinStock != null)
                 return BadRequest(sinStock);
@@ -106,14 +106,20 @@ namespace RestaurantApi.Controllers
             var rechazo = await RechazoSiCerradoAsync(detalle.PedidoId, id);
             if (rechazo != null)
                 return rechazo;
+            var anterior = await _context.PedidoDetalles.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
+            if (anterior == null || anterior.PedidoId != detalle.PedidoId) return NotFound();
+            if (anterior.AdicionesJson != null && anterior.PlatilloId != detalle.PlatilloId)
+                return BadRequest("Retira la línea personalizada y agrega el producto nuevo.");
+
+            detalle.FacturaId = null;
+            detalle.PrecioUnitario = anterior.PrecioUnitario;
+            detalle.AdicionesJson = anterior.AdicionesJson;
+            if (anterior.AdicionesJson != null) detalle.Nota = anterior.Nota;
+
             var sinStock = await VerificarStockAsync(detalle.PedidoId, detalle);
             if (sinStock != null)
                 return BadRequest(sinStock);
 
-            detalle.FacturaId = null; // llegó hasta aquí: no estaba facturado y no se marca desde el cuerpo
-            // El precio con que se pidió no se edita desde aquí.
-            detalle.PrecioUnitario = await _context.PedidoDetalles.AsNoTracking()
-                .Where(d => d.Id == id).Select(d => d.PrecioUnitario).FirstOrDefaultAsync();
             _context.Entry(detalle).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             await _inventario.DescontarStockPorPedidoAsync(detalle.PedidoId);
